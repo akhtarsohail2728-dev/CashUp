@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cash Up - Referral & Earning</title>
+<style>
+  :root {
+    --primary: #e91e63;
+    --primary-dark: #ad1457;
+    --bg: #fff0f5;
+    --card: #ffffff;
+    --text: #2d142c;
+    --muted: #7a5c78;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 85px; }
+  
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #ff4081, #c2185b);
+    color: white; padding: 15px 18px; display: flex; justify-content: space-between; align-items: center;
+    border-bottom-left-radius: 22px; border-bottom-right-radius: 22px; box-shadow: 0 4px 15px rgba(233,30,99,0.25);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .brand { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+  .menu-btn { background: rgba(255,255,255,0.2); border: none; color: white; font-size: 20px; padding: 6px 11px; border-radius: 10px; cursor: pointer; }
+
+  /* Container */
+  .container { padding: 15px; max-width: 480px; margin: auto; }
+  .hidden { display: none !important; }
+
+  /* Cards */
+  .card {
+    background: var(--card); border-radius: 18px; padding: 16px; margin-bottom: 14px;
+    box-shadow: 0 4px 12px rgba(233,30,99,0.08); border: 1px solid rgba(233,30,99,0.1);
+  }
+  .balance-card {
+    background: linear-gradient(135deg, #ec407a, #880e4f); color: white; border-radius: 20px; padding: 20px; margin-bottom: 14px;
+    box-shadow: 0 8px 20px rgba(233,30,99,0.3);
+  }
+  .balance-amount { font-size: 32px; font-weight: 800; margin: 6px 0 15px; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn-white {
+    background: white; color: var(--primary-dark); border: none; padding: 11px; border-radius: 12px;
+    font-weight: 700; font-size: 14px; cursor: pointer; text-align: center;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #ff4081, #c2185b); color: white; border: none; padding: 12px;
+    border-radius: 12px; font-weight: 700; font-size: 15px; width: 100%; cursor: pointer; margin-top: 8px;
+  }
+
+  /* Live Timer */
+  .timer-box { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; text-align: center; }
+  .time-pill {
+    background: linear-gradient(135deg, #ff4081, #ad1457); color: white; padding: 10px 5px;
+    border-radius: 12px; font-size: 20px; font-weight: 800;
+  }
+  .time-label { font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+
+  /* Support Grid */
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
+  .icon-box {
+    background: #fff5f8; padding: 10px 4px; border-radius: 14px; border: 1px solid #f8bbd0; cursor: pointer;
+    font-size: 11px; font-weight: 700; color: var(--primary-dark);
+  }
+  .icon-box span { display: block; font-size: 22px; margin-bottom: 4px; }
+
+  /* Stats Grid */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .stat-card { padding: 14px; border-radius: 16px; color: white; box-shadow: 0 4px 10px rgba(0,0,0,0.08); }
+  .c-pink { background: linear-gradient(135deg, #f06292, #c2185b); }
+  .c-purple { background: linear-gradient(135deg, #ab47bc, #6a1b9a); }
+  .c-teal { background: linear-gradient(135deg, #26a69a, #00695c); }
+  .c-orange { background: linear-gradient(135deg, #ffa726, #ef6c00); }
+  .c-blue { background: linear-gradient(135deg, #42a5f5, #1565c0); }
+  .c-indigo { background: linear-gradient(135deg, #5c6bc0, #283593); }
+  .stat-title { font-size: 11px; opacity: 0.9; }
+  .stat-val { font-size: 17px; font-weight: 800; margin-top: 4px; }
+
+  /* Forms */
+  input, select {
+    width: 100%; padding: 12px; margin: 6px 0 12px; border-radius: 12px; border: 1px solid #f48fb1;
+    background: #fff9fb; font-size: 14px; outline: none;
+  }
+  label { font-size: 13px; font-weight: 700; color: var(--primary-dark); }
+
+  /* Plans */
+  .plan-card {
+    background: white; border-radius: 18px; overflow: hidden; margin-bottom: 15px;
+    border: 2px solid #f8bbd0; box-shadow: 0 5px 15px rgba(233,30,99,0.1);
+  }
+  .plan-head { background: linear-gradient(135deg, #ff4081, #ad1457); color: white; padding: 12px 16px; font-weight: 800; display: flex; justify-content: space-between; }
+  .plan-body { padding: 14px; }
+  .plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; font-size: 13px; }
+  .plan-item { background: #fff5f8; padding: 8px 10px; border-radius: 10px; }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; background: white; display: grid; grid-template-columns: repeat(5, 1fr);
+    padding: 8px 4px; box-shadow: 0 -3px 15px rgba(0,0,0,0.08); border-top-left-radius: 18px; border-top-right-radius: 18px; z-index: 100;
+  }
+  .nav-item { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer; padding: 4px; border-radius: 10px; }
+  .nav-item.active { background: #fce4ec; color: var(--primary); }
+  .nav-item span { display: block; font-size: 18px; margin-bottom: 2px; }
+
+  /* Side Drawer */
+  .drawer {
+    position: fixed; top: 0; left: -280px; width: 260px; height: 100%; background: white; z-index: 200;
+    transition: 0.3s; padding: 20px 15px; box-shadow: 4px 0 20px rgba(0,0,0,0.2); overflow-y: auto;
+  }
+  .drawer.open { left: 0; }
+  .drawer-item {
+    padding: 12px; border-radius: 12px; margin-bottom: 8px; font-weight: 700; font-size: 14px;
+    color: white; cursor: pointer; display: flex; align-items: center; gap: 10px;
+  }
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 150; display: none; }
+  .overlay.show { display: block; }
+
+  /* History Item */
+  .hist-item {
+    background: #fff5f8; padding: 12px; border-radius: 12px; margin-bottom: 8px; border-left: 4px solid var(--primary);
+    display: flex; justify-content: space-between; align-items: center; font-size: 13px;
+  }
+  .badge { padding: 3px 8px; border-radius: 8px; font-size: 11px; font-weight: 700; color: white; }
+  .b-pending { background: #ff9800; }
+  .b-approved { background: #4caf50; }
+  .b-rejected { background: #f44336; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <button class="menu-btn" id="drawerBtn" onclick="toggleDrawer()">☰</button>
+  <div class="brand" onclick="secretAdminTap()">💎 CASH UP</div>
+ <div style="display:flex; align-items:center; gap:6px;">
+  <button class="menu-btn" onclick="openNotifications()" style="position:relative; width:auto; padding:6px 10px; font-size:15px;">
+    🔔
+    <span id="notifBadge" class="hidden" style="position:absolute; top:-4px; right:-4px; background:#ff1744; color:#fff; font-size:10px; font-weight:bold; padding:1px 5px; border-radius:50%; min-width:16px; text-align:center;">0</span>
+  </button>
+  <button class="menu-btn" onclick="openUserChat()" style="width:auto; padding:6px 12px; font-size:13px;">💬 Chat</button>
+</div>
+</div>
+<!-- Side Drawer -->
+<div class="overlay" id="overlay" onclick="toggleDrawer()"></div>
+<div class="drawer" id="drawer">
+  <h3 style="color:var(--primary); margin-bottom:15px;">💎 Cash Up Menu</h3>
+  <div class="drawer-item c-pink" onclick="navTo('homePage')">🏠 Dashboard</div>
+  <div class="drawer-item c-purple" onclick="navTo('plansPage')">📈 Investment Plans</div>
+  <div class="drawer-item c-teal" onclick="navTo('depositPage')">💰 Deposit Funds</div>
+  <div class="drawer-item c-orange" onclick="navTo('withdrawPage')">🏧 Withdraw Funds</div>
+  <div class="drawer-item c-blue" onclick="navTo('fundHistPage')">📄 Fund History</div>
+  <div class="drawer-item c-indigo" onclick="navTo('withHistPage')">🧾 Withdrawal History</div>
+  <div class="drawer-item c-pink" onclick="navTo('transHistPage')">🔄 Transaction History</div>
+  <div class="drawer-item c-purple" onclick="navTo('refHistPage')">🎁 Referral History</div>
+  <div class="drawer-item c-teal" onclick="navTo('teamPage')">👥 My Referral Team</div>
+  <div class="drawer-item c-orange" onclick="openAppLink()">📲 Install App (APK)</div>
+  <div class="drawer-item" style="background:#d32f2f;" onclick="logoutUser()">🚪 Logout</div>
+</div>
+
+<div class="container">
+
+  <!-- AUTH PAGE (Login / Register) -->
+  <div id="authPage" class="hidden">
+    <div class="card" style="margin-top:20px;">
+      <h2 style="text-align:center; color:var(--primary); margin-bottom:5px;">Welcome to Cash Up</h2>
+      <p style="text-align:center; font-size:13px; color:var(--muted); margin-bottom:15px;">Create an account or login to start earning</p>    
+      <div id="registerFields" class="hidden">
+        <label>Full Name</label>
+        <input type="text" id="regName" placeholder="Enter your full name">
+        <label>Referral Code (Optional)</label>
+        <input type="text" id="regRef" placeholder="Referrer Username">
+      </div>
+      <label>Email Address</label>
+      <input type="email" id="authEmail" placeholder="example@gmail.com">
+      <label>Password</label>
+      <input type="password" id="authPass" placeholder="Minimum 6 characters">
+
+      <button class="btn-primary hidden" id="btnRegister" onclick="registerUser()">Create Account & Continue</button>
+      <button class="btn-primary" id="btnLogin" onclick="loginUser()">Login Now</button>
+      <p style="text-align:center; margin-top:12px; font-size:13px;">
+      <span id="toggleText">Don't have an account?</span>
+        <a href="#" style="color:var(--primary); font-weight:700;" onclick="toggleAuthMode()">Switch Here</a>
+      </p>
+<p style="text-align:center; margin-top:10px;">
+  <a href="javascript:void(0)" onclick="forgotPassword()" style="color:#e91e63; font-size:14px; text-decoration:underline;">Forgot Password?</a>
+</p>
+
+      <div style="margin-top:18px; padding-top:15px; border-top:1px dashed #f48fb1; text-align:center;">
+        <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">Want to use our Android App?</p>
+        <button class="btn-white" style="border:2px solid var(--primary); width:100%;" onclick="openAppLink()">📲 Download Cash Up App (APK)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOME DASHBOARD -->
+  <div id="homePage" class="hidden">
+    <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <div style="font-size:12px; color:var(--muted);">Welcome back,</div>
+        <h3 id="uName" style="color:var(--primary-dark);">User</h3>
+        <div style="font-size:12px; color:var(--primary); font-weight:700;">@<span id="uUsername">user</span> | Ref: <span id="uRefBy">None</span></div>
+      </div>
+      <!-- Live Digital Clock -->
+<div style="text-align:center; background:#fff0f6; border:1px solid #ffccd5; border-radius:10px; padding:5px 10px;">
+  <div id="liveClock" style="font-size:14px; font-weight:bold; color:#d81b60; letter-spacing:0.5px;">00:00:00 AM</div>
+  <div id="liveDate" style="font-size:10px; color:#666;">Loading...</div>
+</div>
+      <div><img src="https://api.dicebear.com/9.x/avataaars/svg?seed=Felix" style="width:48px; height:48px; border-radius:50%; background:#f1f2f6;"></div>
+
+    </div>
+
+    <div class="balance-card">
+      <div style="font-size:13px; opacity:0.9;">Current Available Balance</div>
+      <div class="balance-amount">Rs <span id="uBalance">0.00</span></div>
+      <div class="btn-row">
+        <button class="btn-white" onclick="showPage('depositPage')">➕ Deposit</button>
+        <button class="btn-white" onclick="showPage('withdrawPage')">💸 Withdraw</button>
+      </div>
+    </div>
+
+    <!-- Referral Link -->
+    <div class="card">
+      <label>Your Referral Link (L1: 8% | L2: 2%)</label>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <input type="text" id="refLinkBox" readonly style="margin:0; font-size:12px;">
+        <button class="btn-primary" style="width:90px; margin:0;" onclick="copyRefLink(this)">Copy</button>
+      </div>
+    </div>
+
+    <!-- Live 24h Earning Timer -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <strong style="color:var(--primary-dark);">Active Plan: <span id="activePlanName">None</span></strong>
+          <div style="font-size:12px; color:var(--muted);">Days Left: <span id="daysLeft">0</span> / 100</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:11px; color:var(--muted);">Next 24h Profit</div>
+          <strong style="color:#2e7d32;">Rs <span id="nextProfit">0.00</span></strong>
+        </div>
+      </div>
+      <div class="timer-box">
+        <div><div class="time-pill" id="tHours">00</div><div class="time-label">HOURS</div></div>
+        <div><div class="time-pill" id="tMins">00</div><div class="time-label">MINUTES</div></div>
+        <div><div class="time-pill" id="tSecs">00</div><div class="time-label">SECONDS</div></div>
+      </div>
+      <div style="font-size:11px; text-align:center; color:var(--muted);">Auto-converts to main balance every 24 hours</div>
+    </div>
+
+    <!-- Support & App Download -->
+    <div class="card">
+      <label style="display:block; margin-bottom:8px;">Support & App</label>
+      <div class="grid-4">
+        <div class="icon-box" onclick="contactAdmin()"><span>🎧</span>Admin</div>
+        <div class="icon-box" onclick="joinChannel()"><span>📢</span>Channel</div>
+        <div class="icon-box" onclick="openAppLink()"><span>📲</span>Install App</div>
+        <div class="icon-box" onclick="showPage('plansPage')"><span>💎</span>Investment Plan</div>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid-2">
+      <div class="stat-card c-pink"><div class="stat-title">Total Invest</div><div class="stat-val">Rs <span id="sInvest">0</span></div></div>
+      <div class="stat-card c-purple"><div class="stat-title">Total Withdraw</div><div class="stat-val">Rs <span id="sWithdraw">0</span></div></div>
+      <div class="stat-card c-teal"><div class="stat-title">Refer Bonus</div><div class="stat-val">Rs <span id="sRefBonus">0</span></div></div>
+      <div class="stat-card c-orange"><div class="stat-title">Total Profit</div><div class="stat-val">Rs <span id="sProfit">0</span></div></div>
+      <div class="stat-card c-blue"><div class="stat-title">Team Size</div><div class="stat-val"><span id="sTeam">0</span> Members</div></div>
+      <div class="stat-card c-indigo"><div class="stat-title">Pending Deposit</div><div class="stat-val">Rs <span id="sPendingDep">0</span></div></div>
+      <div class="stat-card" style="background:linear-gradient(135deg,#ff6b6b,#c0392b);"><div class="stat-title">Pending Withdrawal</div><div class="stat-val" id="sPendingWithdraw">Rs 0</div></div>
+<div class="stat-card" style="background:linear-gradient(135deg,#00b894,#006266);"><div class="stat-title">Team Investment</div><div class="stat-val" id="sTeamInvest">Rs 0</div></div>
+    </div>
+  </div>
+
+  <!-- PLANS PAGE -->
+  <div id="plansPage" class="hidden">
+    <h3 style="margin-bottom:12px; color:var(--primary-dark);">🚀 100-Day Earning Plans</h3>
+    <div id="plansContainer"></div>
+  </div>
+
+  <!-- DEPOSIT PAGE -->
+  <div id="depositPage" class="hidden">
+    <div class="card">
+      <h3 style="color:var(--primary-dark); margin-bottom:10px;">💰 Deposit Funds (Min Rs 280)</h3>
+      <label>Select Payment Method</label>
+      <select id="depMethod" onchange="updateAdminAccountDisplay()">
+        <option value="JazzCash">JazzCash</option>
+        <option value="EasyPaisa">EasyPaisa</option>
+        <option value="Bank">Bank Account</option>
+      </select>
+
+      <div id="adminAccBox" style="background:#fce4ec; padding:14px; border-radius:12px; margin:12px 0;">
+  <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Send Payment to:</div>
+  <div style="margin-bottom:8px;">
+    <div style="font-size:11px; color:var(--muted);">Account Title / Name</div>
+    <strong id="adminAccTitle" style="display:block; font-size:16px; color:#2d142c;">-</strong>
+  </div>
+  <div style="display:flex; justify-content:space-between; align-items:center; background:#fff; padding:10px 12px; border-radius:10px; border:1px solid #f8bbd0;">
+    <div>
+      <div style="font-size:11px; color:var(--muted);">Account Number</div>
+      <strong id="adminAccNumber" style="display:block; font-size:17px; color:var(--primary-dark);">-</strong>
+    </div>
+    <button type="button" onclick="copyAccNum(this)" style="background:var(--primary); color:#fff; border:none; border-radius:8px; padding:7px 14px; font-weight:700; font-size:13px; cursor:pointer;">📋 Copy</button>
+  </div>
+</div>
+
+      <label>Select Plan or Amount (Rs)</label>
+      <select id="depAmount">
+        <option value="280">CASH-01 — Rs 280 (Daily Rs 18.67)</option>
+        <option value="560">CASH-02 — Rs 560 (Daily Rs 37.33)</option>
+        <option value="1120">CASH-03 — Rs 1,120 (Daily Rs 74.67)</option>
+        <option value="2240">CASH-04 — Rs 2,240 (Daily Rs 149.33)</option>
+        <option value="4480">CASH-05 — Rs 4,480 (Daily Rs 298.67)</option>
+        <option value="8960">CASH-06 — Rs 8,960 (Daily Rs 597.33)</option>
+        <option value="17920">CASH-07 — Rs 17,920 (Daily Rs 1,194.67)</option>
+        <option value="35840">CASH-08 — Rs 35,840 (Daily Rs 2,389.33)</option>
+        <option value="71680">CASH-09 — Rs 71,680 (Daily Rs 4,778.67)</option>
+        <option value="143360">CASH-10 — Rs 143,360 (Daily Rs 9,557.33)</option>
+        <option value="286720">CASH-11 — Rs 286,720 (Daily Rs 19,114.67)</option>
+        <option value="573440">CASH-12 — Rs 573,440 (Daily Rs 38,229.33)</option>
+      </select>
+
+      <label>Transaction ID (TID / Trx ID)</label>
+      <input type="text" id="depTid" placeholder="Enter 11 or 12 digit TID">
+
+      <label>Sender Account Number</label>
+      <input type="text" id="depSender" placeholder="03XXXXXXXXX">
+<div style="margin-top:12px; margin-bottom:12px;">
+  <label style="font-size:13px; font-weight:bold; color:#333;">Upload Deposit Slip Screenshot:</label>
+  <input type="file" id="depositSlip" accept="image/*" style="width:100%; margin-top:5px; padding:8px; border:1px solid #ccc; border-radius:6px; background:#fff;">
+</div>
+
+      <button class="btn-primary" onclick="submitDeposit()">Submit Deposit Request</button>
+    </div>
+  </div>
+
+  <!-- WITHDRAW PAGE -->
+  <div id="withdrawPage" class="hidden">
+    <div class="card">
+      <h3 style="color:var(--primary-dark); margin-bottom:10px;">🏧 Withdraw Funds (Min Rs 500)</h3>
+      <p style="font-size:13px; margin-bottom:10px;">Available Balance: <strong>Rs <span id="wBal">0.00</span></strong></p>
+
+      <label>Select Withdrawal Method</label>
+      <select id="withMethod">
+        <option value="JazzCash">JazzCash</option>
+        <option value="EasyPaisa">EasyPaisa</option>
+        <option value="Bank Account">Bank Account</option>
+      </select>
+
+      <label>Account Holder Name</label>
+      <input type="text" id="withName" placeholder="Enter account title">
+
+      <label>Account / Mobile Number</label>
+      <input type="text" id="withNumber" placeholder="03XXXXXXXXX or IBAN">
+
+      <label>Amount to Withdraw (Min Rs 500)</label>
+      <input type="number" id="withAmount" placeholder="500">
+
+      <button class="btn-primary" onclick="submitWithdraw()">Submit Withdrawal Request</button>
+    </div>
+  </div>
+
+  <!-- TEAM PAGE -->
+  <div id="teamPage" class="hidden">
+    <div class="card">
+      <h3 style="color:var(--primary-dark); margin-bottom:8px;">👥 My Referral Team</h3>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">Level 1 Commission: 8% | Level 2 Commission: 2%</p>
+      <div id="teamList">Loading team...</div>
+    </div>
+  </div>
+
+  <!-- HISTORIES (Fund, Withdraw, Transaction, Referral) -->
+  <div id="fundHistPage" class="hidden"><div class="card"><h3>📄 Fund (Deposit) History</h3><div id="fundHistList" style="margin-top:10px;"></div></div></div>
+  <div id="withHistPage" class="hidden"><div class="card"><h3>🧾 Withdrawal History</h3><div id="withHistList" style="margin-top:10px;"></div></div></div>
+  <div id="transHistPage" class="hidden"><div class="card"><h3>🔄 Daily Profit & Transaction History</h3><div id="transHistList" style="margin-top:10px;"></div></div></div>
+  <div id="refHistPage" class="hidden"><div class="card"><h3>🎁 Referral Bonus History</h3><div id="refHistList" style="margin-top:10px;"></div></div></div>
+<div id="notifPage" class="hidden"><div class="card"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><h3 style="color:var(--primary);">🔔 Notifications</h3><button class="btn-white" style="padding:4px 10px; font-size:12px;" onclick="showPage('homePage')">Back</button></div><div id="notifList"><p style="color:var(--muted); text-align:center;">No notifications yet.</p></div></div></div>
+  <!-- ADMIN PANEL -->
+  <div id="adminPage" class="hidden">
+    <div class="card" style="border:2px solid #d32f2f;">
+      <h3 style="color:#d32f2f; margin-bottom:10px;">🛡️ Admin Control Panel</h3>
+      <label>Admin WhatsApp Number (with 92, e.g. 923001234567)</label>
+      <input type="text" id="admWaNum" placeholder="923001234567">
+      <label>WhatsApp Channel Link</label>
+      <input type="text" id="admWaChan" placeholder="https://whatsapp.com/channel/...">
+      <label>APK Download Link (Google Drive / MediaFire)</label>
+      <input type="text" id="admApkLink" placeholder="https://...">
+      
+      <hr style="margin:10px 0;">
+      <label>JazzCash Account Name & Number</label>
+      <input type="text" id="admJc" placeholder="Name - 03001234567">
+      <label>EasyPaisa Account Name & Number</label>
+      <input type="text" id="admEp" placeholder="Name - 03451234567">
+      <label>Bank Name, Title & Account Number</label>
+      <input type="text" id="admBank" placeholder="Meezan Bank - Name - 0102030405">
+
+      <button class="btn-primary" onclick="saveAdminSettings()">Save All Settings</button>
+    </div>
+<hr style="margin:14px 0;">
+<h4 style="color:#d32f2f; margin-bottom:6px;">📢 Send Notification to All Users</h4>
+<input type="text" id="admNotifTitle" placeholder="Title (e.g. New Offer / App Update)">
+<input type="text" id="admNotifMsg" placeholder="Message likhein..." style="margin-top:6px;">
+<button class="btn-primary" onclick="sendGlobalNotification()" style="margin-top:8px; background:#1976d2;">Send Notification</button>
+    <div class="card">
+      <h4>Pending Deposits</h4>
+      <div id="admDepositsList" style="margin-top:10px;"></div>
+    </div>
+<!-- Admin Live Support Chats Card -->
+<div class="card" style="margin-top:15px;">
+  <h4 style="color:#00b894; margin-bottom:10px;">💬 Live Support Chats</h4>
+  <div id="admChatsList" style="display:flex; flex-direction:column; gap:8px; max-height:200px; overflow-y:auto;"></div>
+  
+  <div id="admChatBox" style="display:none; margin-top:12px; border-top:1px solid #444; padding-top:10px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <strong id="admChatUserName" style="color:#ffd166;">User</strong>
+      <button onclick="document.getElementById('admChatBox').style.display='none'" style="background:#dc3545; color:#fff; border:none; padding:4px 8px; border-radius:5px; cursor:pointer;">Close</button>
+    </div>
+    <div id="admChatMessages" style="height:220px; overflow-y:auto; background:#151521; padding:10px; border-radius:8px; display:flex; flex-direction:column; gap:6px;"></div>
+    <div style="display:flex; gap:6px; margin-top:8px; align-items:center;">
+      <label style="background:#2b2b3d; color:#fff; padding:8px 10px; border-radius:8px; cursor:pointer;">
+        📷
+        <input type="file" id="admChatFile" accept="image/*" style="display:none;" onchange="sendChatImage(this, 'admin')" />
+      </label>
+      <input type="text" id="admChatInput" placeholder="Reply likhein..." style="flex:1; padding:9px; border-radius:8px; border:none;" />
+      <button onclick="sendAdminReply()" style="background:#00b894; color:#fff; border:none; padding:9px 14px; border-radius:8px; font-weight:bold; cursor:pointer;">Reply</button>
+    </div>
+  </div>
+</div>
+    <div class="card">
+      <h4>Pending Withdrawals</h4>
+      <div id="admWithdrawsList" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Bottom Navigation -->
+<div class="bottom-nav hidden" id="bottomNav">
+  <div class="nav-item active" onclick="showPage('homePage')"><span>🏠</span>Home</div>
+  <div class="nav-item" onclick="showPage('depositPage')"><span>💰</span>Deposit</div>
+  <div class="nav-item" onclick="showPage('withdrawPage')"><span>🏧</span>Withdraw</div>
+  <div class="nav-item" onclick="showPage('teamPage')"><span>👥</span>Team</div>
+  <div class="nav-item" onclick="logoutUser()"><span>🚪</span>Logout</div>
+</div>
+
+<!-- Firebase SDKs -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendEmailVerification, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, doc, setDoc, getDoc, updateDoc, addDoc, collection, query, where, getDocs, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCuF35b2Zn1frKR1pl3a9a1_l5ztV00-Uo",
+    authDomain: "cash-up-1df83.firebaseapp.com",
+    projectId: "cash-up-1df83",
+    storageBucket: "cash-up-1df83.firebasestorage.app",
+    messagingSenderId: "432906286425",
+    appId: "1:432906286425:web:e21c6597cc66a8a2028848"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  let currentUser = null;
+  let userData = null;
+  let appSettings = {
+    waNum: "", waChan: "", apkLink: "",
+    jc: "Not Set Yet", ep: "Not Set Yet", bank: "Not Set Yet"
+  };
+  let isLoginMode = false;
+  let tapCount = 0;
+
+  // All 12 Plans
+  const PLANS = [
+    { id: "CASH-01", amt: 280, daily: 18.67 },
+    { id: "CASH-02", amt: 560, daily: 37.33 },
+    { id: "CASH-03", amt: 1120, daily: 74.67 },
+    { id: "CASH-04", amt: 2240, daily: 149.33 },
+    { id: "CASH-05", amt: 4480, daily: 298.67 },
+    { id: "CASH-06", amt: 8960, daily: 597.33 },
+    { id: "CASH-07", amt: 17920, daily: 1194.67 },
+    { id: "CASH-08", amt: 35840, daily: 2389.33 },
+    { id: "CASH-09", amt: 71680, daily: 4778.67 },
+    { id: "CASH-10", amt: 143360, daily: 9557.33 },
+    { id: "CASH-11", amt: 286720, daily: 19114.67 },
+    { id: "CASH-12", amt: 573440, daily: 38229.33 }
+  ];
+
+  // Auto fill referral from URL
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('ref')) {
+    document.getElementById('regRef').value = urlParams.get('ref');
+  }
+
+  // Render Plans
+  const pContainer = document.getElementById('plansContainer');
+  PLANS.forEach(p => {
+    const total = (p.daily * 100).toFixed(0);
+    pContainer.innerHTML += `
+      <div class="plan-card">
+        <div class="plan-head"><span>💎 CASH UP</span><span>${p.id}</span></div>
+        <div class="plan-body">
+          <div style="font-size:18px; font-weight:800; color:var(--primary-dark);">Plan Amount: Rs ${p.amt.toLocaleString()}</div>
+          <div class="plan-grid">
+            <div class="plan-item">Daily Profit<br><strong>Rs ${p.daily}</strong></div>
+            <div class="plan-item">Duration<br><strong>100 Days</strong></div>
+            <div class="plan-item">Total Return<br><strong>Rs ${Number(total).toLocaleString()}</strong></div>
+            <div class="plan-item">Refer Bonus<br><strong>L1: 8% | L2: 2%</strong></div>
+          </div>
+          <button class="btn-primary" onclick="selectPlanForDeposit(${p.amt})">Invest Now ❯</button>
+        </div>
+      </div>`;
+  });
+
+  window.selectPlanForDeposit = (amt) => {
+    document.getElementById('depAmount').value = amt;
+    showPage('depositPage');
+  };
+
+  // Load Admin Settings
+  async function loadSettings() {
+    try {
+      const snap = await getDoc(doc(db, "settings", "config"));
+      if (snap.exists()) {
+        appSettings = { ...appSettings, ...snap.data() };
+      }
+      updateAdminAccountDisplay();
+    } catch (e) { console.log(e); }
+  }
+  loadSettings();
+
+  window.updateAdminAccountDisplay = () => {
+  const sel = document.getElementById('depMethod');
+  const map = {
+    JazzCash: appSettings.jc || "",
+    EasyPaisa: appSettings.ep || "",
+    Bank: appSettings.bank || ""
+  };
+
+  // خالی اکاؤنٹس کو dropdown سے خودکار Hide کریں
+  Array.from(sel.options).forEach(opt => {
+    const val = (map[opt.value] || "").trim();
+    opt.style.display = val ? "block" : "none";
+    opt.disabled = !val;
+  });
+
+  // اگر موجودہ منتخب کردہ اکاؤنٹ خالی ہے تو پہلا موجود اکاؤنٹ خودکار سلیکٹ کریں
+  if (!((map[sel.value] || "").trim())) {
+    const firstValid = Array.from(sel.options).find(o => (map[o.value] || "").trim());
+    if (firstValid) sel.value = firstValid.value;
+  }
+
+  const raw = (map[sel.value] || "").trim();
+  const titleEl = document.getElementById('adminAccTitle');
+  const numEl = document.getElementById('adminAccNumber');
+
+  if (!raw) {
+    titleEl.innerText = "Koi account set nahi hai";
+    numEl.innerText = "-";
+    return;
+  }
+
+  // Name اور Number کو الگ الگ کریں (مثلاً: "Ali Raza - 03001234567")
+  const parts = raw.split(/[-–—]/);
+  if (parts.length >= 2) {
+    numEl.innerText = parts.pop().trim();
+    titleEl.innerText = parts.join(" - ").trim();
+  } else {
+    titleEl.innerText = sel.value + " Account";
+    numEl.innerText = raw;
+  }
+};
+
+window.copyAccNum = (btn) => {
+  const num = document.getElementById('adminAccNumber').innerText.trim();
+  if (!num || num === "-") return;
+  navigator.clipboard.writeText(num);
+  if (btn) {
+    const oldText = btn.innerText;
+    btn.innerText = "✅ Copied";
+    setTimeout(() => { btn.innerText = oldText; }, 1500);
+  }
+};
+
+  // Auth Toggle
+  window.toggleAuthMode = () => {
+    isLoginMode = !isLoginMode;
+    document.getElementById('registerFields').classList.toggle('hidden', isLoginMode);
+    document.getElementById('btnRegister').classList.toggle('hidden', isLoginMode);
+    document.getElementById('btnLogin').classList.toggle('hidden', !isLoginMode);
+    document.getElementById('toggleText').innerText = isLoginMode ? "Don't have an account?" : "Already have an account?";
+  };
+
+  // Register
+  window.registerUser = async () => {
+    const name = document.getElementById('regName').value.trim();
+    const email = document.getElementById('authEmail').value.trim();
+    const pass = document.getElementById('authPass').value;
+    const refInput = document.getElementById('regRef').value.trim().toLowerCase();
+
+    const rBtn = document.getElementById('btnRegister');
+if (!name || !email || pass.length < 6) {
+  if (rBtn) {
+    const oldText = rBtn.innerText;
+    rBtn.innerText = "❌ Enter Name, valid Email & 6+ Password";
+    setTimeout(() => { rBtn.innerText = oldText; }, 2500);
+  }
+  return;
+}
+    const username = email.split('@')[0].toLowerCase().replace(/[^a-z0-9]/g, '') + Math.floor(10 + Math.random()*89);
+
+    try {
+      let level1Uid = "";
+      let level2Uid = "";
+      if (refInput) {
+        const q = query(collection(db, "users"), where("username", "==", refInput));
+        const snap = await getDocs(q);
+        if (!snap.empty) {
+          const refDoc = snap.docs[0];
+          level1Uid = refDoc.id;
+          level2Uid = refDoc.data().level1Uid || "";
+        }
+      }
+
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      await setDoc(doc(db, "users", cred.user.uid), {
+        name, email, username,
+        referredBy: refInput || "None",
+        level1Uid, level2Uid,
+        balance: 0, totalInvest: 0, totalWithdraw: 0,
+        refBonus: 0, totalProfit: 0, pendingDep: 0,
+        activePlan: "None", dailyProfit: 0, daysLeft: 0,
+        lastProfitTime: 0
+      });
+    await sendEmailVerification(cred.user);
+await signOut(auth);
+      if (rBtn) {
+  rBtn.innerText = "✅ Account ban gaya! Email verify karein";
+  setTimeout(() => { rBtn.innerText = "Create Account & Continue"; }, 4000);
+}
+} catch (e) {
+  if (rBtn) {
+    rBtn.innerText = "❌ " + e.message;
+    setTimeout(() => { rBtn.innerText = "Create Account & Continue"; }, 3000);
+  }
+}
+  };
+
+  // Login
+  window.loginUser = async () => {
+  const email = document.getElementById('authEmail').value.trim();
+  const pass = document.getElementById('authPass').value;
+  const lBtn = document.getElementById('btnLogin');
+  const showLoginErr = (msg) => {
+    if (!lBtn) return;
+    lBtn.innerText = msg;
+    setTimeout(() => { lBtn.innerText = "Login Now"; }, 3000);
+  };
+  try {
+    const cred = await signInWithEmailAndPassword(auth, email, pass);
+    if (!cred.user.emailVerified) {
+      await sendEmailVerification(cred.user);
+      await signOut(auth);
+      return showLoginErr("❌ Pehle email open karke verify karein!");
+    }
+  } catch (e) {
+    showLoginErr("❌ Invalid Email ya Password!");
+  }
+};
+
+  window.logoutUser = async () => {
+    await signOut(auth);
+    location.reload();
+  };
+
+  // Auth State Listener
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      currentUser = user;
+      document.getElementById('authPage').classList.add('hidden');
+      document.getElementById('bottomNav').classList.remove('hidden');
+      await loadUserData();
+      showPage('homePage');
+    } else {
+      document.getElementById('authPage').classList.remove('hidden');
+      document.getElementById('bottomNav').classList.add('hidden');
+    }
+  });
+
+  async function loadUserData() {
+    const snap = await getDoc(doc(db, "users", currentUser.uid));
+    if (!snap.exists()) return;
+    userData = snap.data();
+
+    // Check 24-Hour Auto Profit Conversion
+    if (userData.daysLeft > 0 && userData.dailyProfit > 0 && userData.lastProfitTime > 0) {
+      const now = Date.now();
+      const elapsed = now - userData.lastProfitTime;
+      const dayMs = 24 * 60 * 60 * 1000;
+      const completedDays = Math.min(userData.daysLeft, Math.floor(elapsed / dayMs));
+
+      if (completedDays >= 1) {
+        const earned = Number((completedDays * userData.dailyProfit).toFixed(2));
+        const newDays = userData.daysLeft - completedDays;
+        const newTime = userData.lastProfitTime + (completedDays * dayMs);
+
+        await updateDoc(doc(db, "users", currentUser.uid), {
+          balance: increment(earned),
+          totalProfit: increment(earned),
+          daysLeft: newDays,
+          lastProfitTime: newTime,
+          activePlan: newDays === 0 ? "Completed" : userData.activePlan
+        });
+
+        await addDoc(collection(db, "transactions"), {
+          uid: currentUser.uid,
+          type: `Daily Plan Profit (${completedDays}d)`,
+          amount: earned,
+          date: new Date().toLocaleDateString()
+        });
+
+        userData.balance += earned;
+        userData.totalProfit += earned;
+        userData.daysLeft = newDays;
+        userData.lastProfitTime = newTime;
+      }
+    }
+
+    // Update UI
+    document.getElementById('uName').innerText = userData.name;
+    document.getElementById('uUsername').innerText = userData.username;
+    document.getElementById('uRefBy').innerText = userData.referredBy;
+    document.getElementById('uBalance').innerText = userData.balance.toFixed(2);
+    document.getElementById('wBal').innerText = userData.balance.toFixed(2);
+    document.getElementById('activePlanName').innerText = userData.activePlan;
+    document.getElementById('daysLeft').innerText = userData.daysLeft;
+    document.getElementById('nextProfit').innerText = userData.dailyProfit.toFixed(2);
+
+    document.getElementById('sInvest').innerText = userData.totalInvest;
+    document.getElementById('sWithdraw').innerText = userData.totalWithdraw;
+    document.getElementById('sRefBonus').innerText = userData.refBonus.toFixed(2);
+    document.getElementById('sProfit').innerText = userData.totalProfit.toFixed(2);
+    document.getElementById('sPendingDep').innerText = userData.pendingDep;
+
+    const baseUrl = window.location.href.split('?')[0];
+    document.getElementById('refLinkBox').value = `${baseUrl}?ref=${userData.username}`;
+
+    loadTeamAndHistories();
+  }
+
+  // Live 24h Countdown Timer
+  setInterval(() => {
+    if (!userData || userData.daysLeft <= 0 || !userData.lastProfitTime) return;
+    const nextTime = userData.lastProfitTime + (24 * 60 * 60 * 1000);
+    const diff = nextTime - Date.now();
+    if (diff <= 0) {
+      loadUserData();
+      return;
+    }
+    const h = Math.floor(diff / (1000 * 60 * 60));
+    const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const s = Math.floor((diff % (1000 * 60)) / 1000);
+    document.getElementById('tHours').innerText = String(h).padStart(2, '0');
+    document.getElementById('tMins').innerText = String(m).padStart(2, '0');
+    document.getElementById('tSecs').innerText = String(s).padStart(2, '0');
+  }, 1000);
+
+  // Submit Deposit
+  window.submitDeposit = async () => {
+    const method = document.getElementById('depMethod').value;
+    const amount = Number(document.getElementById('depAmount').value);
+    const tid = document.getElementById('depTid').value.trim();
+    const sender = document.getElementById('depSender').value.trim();
+const btn = document.querySelector('#depositPage button[onclick*="submitDeposit"]');
+const showErr = (msg) => {
+  if (!btn) return;
+  btn.innerText = "❌ " + msg;
+  setTimeout(() => { btn.innerText = "Submit Deposit Request"; }, 2000);
+};
+if (amount < 280) return showErr("Minimum deposit is Rs 280");
+if (!tid || !sender) return showErr("Enter TID & Sender Number");
+const slipInput = document.getElementById("depositSlip");
+if (!slipInput || !slipInput.files || !slipInput.files[0]) return showErr("Upload slip screenshot first!");
+  if (btn) {
+    if (btn.disabled) return;
+    btn.disabled = true;
+    btn.innerText = "⏳ Submitting... Please wait";
+  }
+    // Check duplicate TID
+const tidSnap = await getDocs(query(collection(db, "deposits"), where("tid", "==", tid)));
+if (!tidSnap.empty) {
+  if (btn) {
+    btn.disabled = false;
+    btn.innerText = "❌ Yeh TID pehle use ho chuki hai!";
+    setTimeout(() => { btn.innerText = "Submit Deposit Request"; }, 2500);
+  }
+  return;
+}
+let slipBase64 = "";
+if (slipInput && slipInput.files[0]) {
+  slipBase64 = await new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => resolve(e.target.result);
+    reader.readAsDataURL(slipInput.files[0]);
+  });
+}
+
+    await addDoc(collection(db, "deposits"), {
+      uid: currentUser.uid,
+      userName: userData.name,
+      level1Uid: userData.level1Uid || "",
+      level2Uid: userData.level2Uid || "",
+      method, amount, tid, sender,
+  slipImage: slipBase64,
+  status: "Pending",
+      date: new Date().toLocaleDateString()
+    });
+await sendTelegramAlert(
+  `🔔 New Deposit Request!\nUser: ${userData.name}\nAmount: Rs ${amount}\nMethod: ${method}\nTID: ${tid}\nSender: ${sender}`
+);
+
+    await updateDoc(doc(db, "users", currentUser.uid), { pendingDep: increment(amount) });
+    document.getElementById('depTid').value = "";
+await loadUserData();
+if (btn) btn.innerText = "✅ Deposit Submitted!";
+setTimeout(() => {
+  showPage('homePage');
+  if (btn) { btn.disabled = false; btn.innerText = "Submit Deposit Request"; }
+}, 1500);
+  };
+
+  // Submit Withdraw
+  window.submitWithdraw = async () => {
+    const method = document.getElementById('withMethod').value;
+    const accName = document.getElementById('withName').value.trim();
+    const accNum = document.getElementById('withNumber').value.trim();
+    const amount = Number(document.getElementById('withAmount').value);
+const btn = document.querySelector('#withdrawPage button[onclick*="submitWithdraw"]');
+const showErr = (msg) => {
+  if (!btn) return;
+  btn.innerText = "❌ " + msg;
+  setTimeout(() => { btn.innerText = "Submit Withdraw Request"; }, 2000);
+};
+if (amount < 500) return showErr("Minimum withdrawal is Rs 500");
+if (amount > userData.balance) return showErr("Insufficient balance!");
+if (!accName || !accNum) return showErr("Enter account details!");
+  if (btn) {
+    if (btn.disabled) return;
+    btn.disabled = true;
+    btn.innerText = "⏳ Submitting... Please wait";
+  }
+    await updateDoc(doc(db, "users", currentUser.uid), { balance: increment(-amount) });
+    await addDoc(collection(db, "withdrawals"), {
+      uid: currentUser.uid,
+      userName: userData.name,
+      method, accName, accNum, amount,
+      status: "Pending",
+      date: new Date().toLocaleDateString()
+    });
+try {
+  await sendTelegramAlert(
+    `💸 New Withdraw Request!\nUser: ${userData.name}\nAmount: Rs ${amount}\nMethod: ${method}\nAccount Name: ${accName}\nAccount No: ${accNum}`
+  );
+} catch (e) { console.log("Telegram alert error:", e); }
+    await loadUserData();
+if (btn) btn.innerText = "✅ Withdrawal Submitted!";
+setTimeout(() => {
+  showPage('homePage');
+  if (btn) { btn.disabled = false; btn.innerText = "Submit Withdraw Request"; }
+}, 1500);
+  };
+
+  // Load Team & Histories
+  async function loadTeamAndHistories() {
+    // Team L1 & L2
+    const q1 = query(collection(db, "users"), where("level1Uid", "==", currentUser.uid));
+    const q2 = query(collection(db, "users"), where("level2Uid", "==", currentUser.uid));
+    const [s1, s2] = await Promise.all([getDocs(q1), getDocs(q2)]);
+    document.getElementById('sTeam').innerText = s1.size + s2.size;
+
+    let teamHtml = "";
+    let teamTotalInvest = 0;
+    s1.forEach(d => {
+      const m = d.data();
+      teamTotalInvest += Number(m.totalInvest || m.invested || 0);
+      teamHtml += `<div class="hist-item"><div><strong>${m.name}</strong> (@${m.username})<br><small>Invest: Rs ${m.totalInvest}</small></div><span class="badge b-approved">Level 1 (8%)</span></div>`;
+    });
+    s2.forEach(d => {
+      const m = d.data();
+      teamTotalInvest += Number(m.totalInvest || m.invested || 0);
+      teamHtml += `<div class="hist-item"><div><strong>${m.name}</strong> (@${m.username})<br><small>Invest: Rs ${m.totalInvest}</small></div><span class="badge b-pending">Level 2 (2%)</span></div>`;
+    });
+    document.getElementById('teamList').innerHTML = teamHtml || "<p>No team members yet.</p>";
+const teamInvEl = document.getElementById('sTeamInvest');
+if (teamInvEl) teamInvEl.innerText = `Rs ${teamTotalInvest}`;
+    // Deposits History
+    const dSnap = await getDocs(query(collection(db, "deposits"), where("uid", "==", currentUser.uid)));
+    let dHtml = "";
+    dSnap.forEach(d => {
+      const x = d.data();
+      dHtml += `<div class="hist-item"><div><strong>Rs ${x.amount}</strong> (${x.method})<br><small>TID: ${x.tid} | ${x.date}</small></div><span class="badge ${x.status==='Approved'?'b-approved':'b-pending'}">${x.status}</span></div>`;
+    });
+    document.getElementById('fundHistList').innerHTML = dHtml || "<p>No deposit history.</p>";
+
+    // Withdrawals History
+    const wSnap = await getDocs(query(collection(db, "withdrawals"), where("uid", "==", currentUser.uid)));
+    let wHtml = "";
+    let pendingWithTotal = 0;
+    wSnap.forEach(d => {
+      const x = d.data();
+      if (x.status === "Pending") pendingWithTotal += Number(x.amount || 0);
+      wHtml += `<div class="hist-item"><div><strong>Rs ${x.amount}</strong> (${x.method})<br><small>${x.accNum} | ${x.date}</small></div><span class="badge ${x.status==='Approved'?'b-approved':'b-pending'}">${x.status}</span></div>`;
+    });
+    document.getElementById('withHistList').innerHTML = wHtml || "<p>No withdrawal history.</p>";
+const pWithEl = document.getElementById('sPendingWithdraw');
+if (pWithEl) pWithEl.innerText = `Rs ${pendingWithTotal}`;
+    // Transactions & Referral History
+    const tSnap = await getDocs(query(collection(db, "transactions"), where("uid", "==", currentUser.uid)));
+    let tHtml = "", rHtml = "";
+    tSnap.forEach(d => {
+      const x = d.data();
+      const row = `<div class="hist-item"><div><strong>${x.type}</strong><br><small>${x.date}</small></div><strong style="color:#2e7d32;">+Rs ${x.amount}</strong></div>`;
+      tHtml += row;
+      if (x.type.includes("Referral")) rHtml += row;
+    });
+    document.getElementById('transHistList').innerHTML = tHtml || "<p>No transactions yet.</p>";
+    document.getElementById('refHistList').innerHTML = rHtml || "<p>No referral bonuses yet.</p>";
+  }
+
+  // Navigation & Helpers
+  window.showPage = (pageId) => {
+    ['homePage','plansPage','depositPage','withdrawPage','teamPage','fundHistPage','withHistPage','transHistPage','refHistPage','adminPage','notifPage'].forEach(id => {
+      document.getElementById(id).classList.add('hidden');
+    });
+    document.getElementById(pageId).classList.remove('hidden');
+    window.scrollTo(0, 0);
+  };
+
+  window.navTo = (pageId) => {
+    toggleDrawer();
+    showPage(pageId);
+  };
+
+  window.toggleDrawer = () => {
+    document.getElementById('drawer').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('show');
+  };
+
+  window.copyRefLink = (btn) => {
+  const box = document.getElementById('refLinkBox');
+  box.select();
+  navigator.clipboard.writeText(box.value);
+  if (btn) {
+    const oldText = btn.innerText;
+    btn.innerText = "✅ Copied";
+    setTimeout(() => { btn.innerText = oldText; }, 1500);
+  }
+};
+
+  window.contactAdmin = () => {
+    if (!appSettings.waNum) return alert("Admin WhatsApp number not set yet.");
+    window.open(`https://wa.me/${appSettings.waNum}?text=Hello%20Cash%20Up%20Admin`, '_blank');
+  };
+
+  window.joinChannel = () => {
+    if (!appSettings.waChan) return alert("WhatsApp Channel link coming soon!");
+    window.open(appSettings.waChan, '_blank');
+  };
+
+  window.openAppLink = () => {
+    if (!appSettings.apkLink) return alert("APK download link will be added soon!");
+    window.open(appSettings.apkLink, '_blank');
+  };
+
+  // Secret Admin Panel (Tap Brand 5 times)
+  window.secretAdminTap = () => {
+    tapCount++;
+    if (tapCount >= 5) {
+      tapCount = 0;
+      const pwd = prompt("Enter Admin Password:");
+      if (pwd === "admin1234") {
+        loadAdminPanel();
+        showPage('adminPage');
+      }
+    }
+  };
+
+  async function loadAdminPanel() {
+    document.getElementById('admWaNum').value = appSettings.waNum;
+    document.getElementById('admWaChan').value = appSettings.waChan;
+    document.getElementById('admApkLink').value = appSettings.apkLink;
+    document.getElementById('admJc').value = appSettings.jc;
+    document.getElementById('admEp').value = appSettings.ep;
+    document.getElementById('admBank').value = appSettings.bank;
+
+    // Pending Deposits
+    const dSnap = await getDocs(query(collection(db, "deposits"), where("status", "==", "Pending")));
+    let dHtml = "";
+    dSnap.forEach(docSnap => {
+      const d = docSnap.data();
+      dHtml += `<div class="hist-item" style="flex-direction:column; align-items:flex-start; gap:6px;">
+        <div><strong>${d.userName}</strong> — Rs ${d.amount} (${d.method})<br><small>TID: ${d.tid} | From: ${d.sender}</small></div>
+        <button class="btn-primary" style="padding:7px;" onclick="approveDeposit('${docSnap.id}')">✅ Approve & Activate Plan</button>
+        <button class="btn-primary" style="padding:7px; background:#dc3545; margin-left:6px;" onclick="rejectDeposit('${docSnap.id}')">Reject</button>
+      </div>`;
+    });
+    document.getElementById('admDepositsList').innerHTML = dHtml || "<p>No pending deposits.</p>";
+
+    // Pending Withdrawals
+    const wSnap = await getDocs(query(collection(db, "withdrawals"), where("status", "==", "Pending")));
+    let wHtml = "";
+    wSnap.forEach(docSnap => {
+      const w = docSnap.data();
+      wHtml += `<div class="hist-item" style="flex-direction:column; align-items:flex-start; gap:6px;">
+        <div><strong>${w.userName}</strong> — Rs ${w.amount} (${w.method})<br><small>Title: ${w.accName} | Acc: ${w.accNum}</small></div>
+        <button class="btn-primary" style="padding:7px;" onclick="approveWithdraw('${docSnap.id}')">✅ Mark as Paid</button>
+        <button class="btn-primary" style="padding:7px; background:#dc3545; margin-left:6px;" onclick="rejectWithdraw('${docSnap.id}')">Reject</button>
+      </div>`;
+    });
+    document.getElementById('admWithdrawsList').innerHTML = wHtml || "<p>No pending withdrawals.</p>";
+    loadAdminChats();
+  }
+  window.saveAdminSettings = async () => {
+    const newSet = {
+      waNum: document.getElementById('admWaNum').value.trim(),
+      waChan: document.getElementById('admWaChan').value.trim(),
+      apkLink: document.getElementById('admApkLink').value.trim(),
+      jc: document.getElementById('admJc').value.trim(),
+      ep: document.getElementById('admEp').value.trim(),
+      bank: document.getElementById('admBank').value.trim()
+    };
+    await setDoc(doc(db, "settings", "config"), newSet);
+    appSettings = newSet;
+    updateAdminAccountDisplay();
+    const btn = document.querySelector('button[onclick*="saveAdminSettings"]');
+if (btn) {
+  const oldText = btn.innerText;
+  btn.innerText = "✅ Saved Successfully!";
+  setTimeout(() => { btn.innerText = oldText; }, 2000);
+}
+  };
+window.sendGlobalNotification = async () => {
+  const title = document.getElementById('admNotifTitle').value.trim();
+  const msg = document.getElementById('admNotifMsg').value.trim();
+  if (!title || !msg) return alert("Title aur Message dono likhein!");
+  await addDoc(collection(db, "notifications"), { target: "all", title, msg, seen: false, time: Date.now() });
+  document.getElementById('admNotifTitle').value = "";
+  document.getElementById('admNotifMsg').value = "";
+  alert("Notification sab users ko bhej diya gaya hai!");
+};
+
+window.openNotifications = async () => {
+  showPage('notifPage');
+  if (!currentUser) return;
+  const q = query(collection(db, "notifications"));
+  const snap = await getDocs(q);
+  let list = [];
+  snap.forEach(docSnap => {
+    const n = docSnap.data();
+    if (n.target === "all" || n.target === currentUser.uid) {
+      list.push({ id: docSnap.id, ...n });
+    }
+  });
+  list.sort((a, b) => (b.time || 0) - (a.time || 0));
+  let html = "";
+  for (const n of list) {
+    html += `<div style="background:${n.seen ? '#f9f9f9' : '#fff0f6'}; border-left:4px solid ${n.seen ? '#ccc' : 'var(--primary)'}; padding:10px; border-radius:8px; margin-bottom:8px;">
+      <strong style="color:var(--primary-dark);">${n.title}</strong>
+      <p style="font-size:13px; margin-top:4px; color:#333;">${n.msg}</p>
+      <small style="color:#888;">${new Date(n.time).toLocaleString()}</small>
+    </div>`;
+    if (n.target === currentUser.uid && !n.seen) {
+      await updateDoc(doc(db, "notifications", n.id), { seen: true });
+    }
+  }
+  document.getElementById('notifList').innerHTML = html || "<p style='color:var(--muted); text-align:center;'>No notifications yet.</p>";
+  document.getElementById('notifBadge').classList.add('hidden');
+  localStorage.setItem('notifLastSeen', Date.now());
+};
+
+window.checkNotifBadge = async () => {
+  if (!currentUser) return;
+  const lastSeen = Number(localStorage.getItem('notifLastSeen') || 0);
+  const snap = await getDocs(collection(db, "notifications"));
+  let unread = 0;
+  snap.forEach(docSnap => {
+    const n = docSnap.data();
+    if (n.target === currentUser.uid && !n.seen) unread++;
+    else if (n.target === "all" && (n.time || 0) > lastSeen) unread++;
+  });
+  const badge = document.getElementById('notifBadge');
+  if (unread > 0) {
+    badge.innerText = unread;
+    badge.classList.remove('hidden');
+  } else {
+    badge.classList.add('hidden');
+  }
+};
+  setInterval(() => {
+  if (typeof currentUser !== 'undefined' && currentUser && window.checkNotifBadge) {
+    window.checkNotifBadge();
+  }
+}, 10000);
+  window.approveDeposit = async (depId) => {
+    const depRef = doc(db, "deposits", depId);
+    const depSnap = await getDoc(depRef);
+    const d = depSnap.data();
+    const plan = PLANS.find(p => p.amt === d.amount) || { id: "CUSTOM", daily: Number((d.amount / 15).toFixed(2)) };
+
+    await updateDoc(depRef, { status: "Approved" });
+    await addDoc(collection(db, "notifications"), { target: d.uid, title: "✅ Deposit Approved!", msg: `Aap ka Rs ${d.amount} ka deposit approve ho gaya hai aur plan (${plan.id}) active kar diya gaya hai.`, seen: false, time: Date.now() });
+    await updateDoc(doc(db, "users", d.uid), {
+      pendingDep: 0,
+      totalInvest: increment(d.amount),
+      activePlan: plan.id,
+      dailyProfit: plan.daily,
+      daysLeft: 100,
+      lastProfitTime: Date.now()
+    });
+
+    // Level 1 Commission (8%)
+    if (d.level1Uid) {
+      const b1 = Number((d.amount * 0.08).toFixed(2));
+      await updateDoc(doc(db, "users", d.level1Uid), { balance: increment(b1), refBonus: increment(b1) });
+      await addDoc(collection(db, "transactions"), { uid: d.level1Uid, type: `Level 1 Referral (8%) from ${d.userName}`, amount: b1, date: new Date().toLocaleDateString() });
+      await addDoc(collection(db, "notifications"), { target: d.level1Uid, title: "🎁 Referral Bonus Received!", msg: `Aap ko Level 1 referral bonus Rs ${b1} mil gaya hai.`, seen: false, time: Date.now() });
+    }
+
+    // Level 2 Commission (2%)
+    if (d.level2Uid) {
+      const b2 = Number((d.amount * 0.02).toFixed(2));
+      await updateDoc(doc(db, "users", d.level2Uid), { balance: increment(b2), refBonus: increment(b2) });
+      await addDoc(collection(db, "transactions"), { uid: d.level2Uid, type: `Level 2 Referral (2%) from ${d.userName}`, amount: b2, date: new Date().toLocaleDateString() });
+      await addDoc(collection(db, "notifications"), { target: d.level2Uid, title: "🎁 Referral Bonus Received!", msg: `Aap ko Level 2 referral bonus Rs ${b2} mil gaya hai.`, seen: false, time: Date.now() });
+    }
+    loadAdminPanel();
+  };
+
+  window.approveWithdraw = async (withId) => {
+    const wRef = doc(db, "withdrawals", withId);
+    const wSnap = await getDoc(wRef);
+    const w = wSnap.data();
+    await updateDoc(wRef, { status: "Approved" });
+    await addDoc(collection(db, "notifications"), { target: w.uid, title: "💸 Withdrawal Approved!", msg: `Aap ka Rs ${w.amount} ka withdrawal approve ho kar send kar diya gaya hai.`, seen: false, time: Date.now() });
+    await updateDoc(doc(db, "users", w.uid), { totalWithdraw: increment(w.amount) });
+    loadAdminPanel();
+  };
+  window.rejectDeposit = async (depId) => {
+  const depRef = doc(db, "deposits", depId);
+  const depSnap = await getDoc(depRef);
+  const d = depSnap.data();
+
+  await updateDoc(depRef, { status: "Rejected" });
+    await addDoc(collection(db, "notifications"), { target: d.uid, title: "❌ Deposit Rejected", msg: `Aap ka Rs ${d.amount} ka deposit reject ho gaya hai. Mazeed maloomat ke liye support chat par rabta karein.`, seen: false, time: Date.now() });
+  await updateDoc(doc(db, "users", d.uid), {
+    pendingDep: 0
+  });
+  loadAdminPanel();
+};
+
+window.rejectWithdraw = async (withId) => {
+  const wRef = doc(db, "withdrawals", withId);
+  const wSnap = await getDoc(wRef);
+  const w = wSnap.data();
+
+  await updateDoc(wRef, { status: "Rejected" });
+  await addDoc(collection(db, "notifications"), { target: w.uid, title: "❌ Withdrawal Rejected", msg: `Aap ka Rs ${w.amount} ka withdrawal reject ho gaya hai aur amount aap ke balance mein wapis add kar diya gaya hai.`, seen: false, time: Date.now() });
+  await updateDoc(doc(db, "users", w.uid), {
+    balance: increment(w.amount)
+  });
+  loadAdminPanel();
+};
+  window.forgotPassword = async () => {
+  const email = document.getElementById('authEmail').value.trim();
+  const btn = document.querySelector('button[onclick*="forgotPassword"], a[onclick*="forgotPassword"], .forgot-link');
+  if (!email) {
+    if (btn) {
+      const old = btn.innerText;
+      btn.innerText = "❌ Pehle Email wale box mein email likhein!";
+      setTimeout(() => { btn.innerText = old; }, 2500);
+    }
+    return;
+  }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    if (btn) {
+      const old = btn.innerText;
+      btn.innerText = "✅ Reset link email par bhej diya!";
+      setTimeout(() => { btn.innerText = old; }, 3500);
+    }
+  } catch (err) {
+    if (btn) {
+      const old = btn.innerText;
+      btn.innerText = "❌ Email ghalat hai ya account nahi mila";
+      setTimeout(() => { btn.innerText = old; }, 3000);
+    }
+  }
+};
+  async function sendTelegramAlert(msg) {
+  const token = "9260077145:AAEH_vqawdHU3HqnPcHrvdkC7X7mynQQstI";
+  const chatId = "6831787395";
+  const url = `https://api.telegram.org/bot${token}/sendMessage?chat_id=${chatId}&text=${encodeURIComponent(msg)}`;
+  try {
+    await fetch(url);
+  } catch (e) {
+    console.log("Telegram Alert Error:", e);
+  }
+}
+  // ===== LIVE SUPPORT CHAT SYSTEM (With Image/Screenshot) =====
+let activeAdminChatUid = null;
+
+// User side: Chat kholna aur messages load karna
+window.openUserChat = async () => {
+  if (!auth.currentUser) return alert("Pehle login karein!");
+  document.getElementById('userChatModal').style.display = 'flex';
+  loadUserChatMessages();
+};
+
+async function loadUserChatMessages() {
+  const uid = auth.currentUser.uid;
+  const q = query(collection(db, "support_chats", uid, "messages"));
+  const snap = await getDocs(q);
+  const msgs = [];
+  snap.forEach(d => msgs.push(d.data()));
+  msgs.sort((a, b) => a.time - b.time);
+
+  const box = document.getElementById('userChatMessages');
+  if (msgs.length === 0) {
+    box.innerHTML = `<p style="text-align:center; color:#aaa; font-size:13px;">Assalam-o-Alaikum! Kaise madad kar sakte hain?</p>`;
+    return;
+  }
+  box.innerHTML = msgs.map(m => `
+    <div style="align-self:${m.sender === 'user' ? 'flex-end' : 'flex-start'}; background:${m.sender === 'user' ? '#00b894' : '#333'}; color:#fff; padding:8px 12px; border-radius:10px; max-width:80%; font-size:14px;">
+      ${m.image ? `<img src="${m.image}" style="max-width:100%; border-radius:8px; cursor:pointer;" onclick="window.open('${m.image}','_blank')" />` : ''}
+      ${m.text || ''}
+    </div>
+  `).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+window.sendUserChatMsg = async () => {
+  const inp = document.getElementById('userChatInput');
+  const text = inp.value.trim();
+  if (!text || !auth.currentUser) return;
+  const uid = auth.currentUser.uid;
+  inp.value = "";
+
+  await setDoc(doc(db, "support_chats", uid), {
+    uid: uid,
+    userName: (typeof userData !== 'undefined' && userData?.name) ? userData.name : auth.currentUser.email,
+    lastMsg: text,
+    time: Date.now()
+  }, { merge: true });
+
+  await addDoc(collection(db, "support_chats", uid, "messages"), {
+    sender: "user",
+    text: text,
+    time: Date.now()
+  });
+
+  loadUserChatMessages();
+};
+
+// Image/Screenshot compress kar ke Firestore mein bhejna (100% Free)
+window.sendChatImage = async (input, senderRole) => {
+  const file = input.files[0];
+  if (!file) return;
+  const uid = senderRole === 'user' ? auth.currentUser?.uid : activeAdminChatUid;
+  if (!uid) return;
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = async () => {
+      const canvas = document.createElement('canvas');
+      const maxWidth = 500;
+      const scale = Math.min(1, maxWidth / img.width);
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      const base64Img = canvas.toDataURL('image/jpeg', 0.6);
+
+      await addDoc(collection(db, "support_chats", uid, "messages"), {
+        sender: senderRole,
+        image: base64Img,
+        text: "",
+        time: Date.now()
+      });
+
+      const updateObj = {
+        uid: uid,
+        lastMsg: senderRole === 'user' ? "📷 Screenshot" : "Admin: 📷 Screenshot",
+        time: Date.now()
+      };
+      if (senderRole === 'user') {
+        updateObj.userName = (typeof userData !== 'undefined' && userData?.name) ? userData.name : auth.currentUser.email;
+      }
+      await setDoc(doc(db, "support_chats", uid), updateObj, { merge: true });
+
+      input.value = "";
+      if (senderRole === 'user') {
+        loadUserChatMessages();
+      } else {
+        loadAdminChatMessages();
+        loadAdminChats();
+      }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+};
+
+// Admin side: Tamam chats ki list load karna
+window.loadAdminChats = async () => {
+  const snap = await getDocs(collection(db, "support_chats"));
+  const list = [];
+  snap.forEach(d => list.push(d.data()));
+  list.sort((a, b) => b.time - a.time);
+
+  const el = document.getElementById('admChatsList');
+  if (!el) return;
+  if (list.length === 0) {
+    el.innerHTML = `<p style="color:#aaa; font-size:13px;">Abhi koi support chat nahi hai.</p>`;
+    return;
+  }
+  el.innerHTML = list.map(c => `
+    <div onclick="openAdminChat('${c.uid}', '${(c.userName || 'User').replace(/'/g, '')}')" style="background:#2b2b3d; padding:10px; border-radius:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <strong>${c.userName || 'User'}</strong>
+        <div style="font-size:12px; color:#ccc;">${c.lastMsg || ''}</div>
+      </div>
+      <span style="background:#00b894; color:#fff; padding:4px 8px; border-radius:5px; font-size:12px;">Open</span>
+    </div>
+  `).join('');
+};
+
+window.openAdminChat = async (uid, name) => {
+  activeAdminChatUid = uid;
+  document.getElementById('admChatUserName').innerText = name;
+  document.getElementById('admChatBox').style.display = 'block';
+  loadAdminChatMessages();
+};
+
+async function loadAdminChatMessages() {
+  if (!activeAdminChatUid) return;
+  const snap = await getDocs(collection(db, "support_chats", activeAdminChatUid, "messages"));
+  const msgs = [];
+  snap.forEach(d => msgs.push(d.data()));
+  msgs.sort((a, b) => a.time - b.time);
+
+  const box = document.getElementById('admChatMessages');
+  box.innerHTML = msgs.map(m => `
+    <div style="align-self:${m.sender === 'admin' ? 'flex-end' : 'flex-start'}; background:${m.sender === 'admin' ? '#0984e3' : '#333'}; color:#fff; padding:8px 12px; border-radius:10px; max-width:80%; font-size:14px;">
+      ${m.image ? `<img src="${m.image}" style="max-width:100%; border-radius:8px; cursor:pointer;" onclick="window.open('${m.image}','_blank')" />` : ''}
+      ${m.text || ''}
+    </div>
+  `).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+window.sendAdminReply = async () => {
+  const inp = document.getElementById('admChatInput');
+  const text = inp.value.trim();
+  if (!text || !activeAdminChatUid) return;
+  inp.value = "";
+
+  await addDoc(collection(db, "support_chats", activeAdminChatUid, "messages"), {
+    sender: "admin",
+    text: text,
+    time: Date.now()
+  });
+
+  await setDoc(doc(db, "support_chats", activeAdminChatUid), {
+    lastMsg: "Admin: " + text,
+    time: Date.now()
+  }, { merge: true });
+
+  loadAdminChatMessages();
+  loadAdminChats();
+};
+  // ===== QUICK REPLY BUTTONS AUTO-ANSWER =====
+window.sendQuickReply = async (topic) => {
+  if (!auth.currentUser) return alert("Pehle login karein!");
+  const uid = auth.currentUser.uid;
+
+  let autoAnswer = "";
+  if (topic === "Profit") {
+    autoAnswer = "Har 24 ghante baad aapka daily profit khud-ba-khud aapke Main Balance mein add ho jata hai. Home Page par live timer dekhein.";
+  } else if (topic === "Investment Plan") {
+    autoAnswer = "Tamam Investment Plans dekhne aur buy karne ke liye Home Page par 'Investment Plan' ke button par click karein.";
+  } else if (topic === "Withdrawal Problem") {
+    autoAnswer = "Withdrawal 1 se 24 ghante mein JazzCash / EasyPaisa / Bank mein transfer ho jata hai. Agar 24 ghante se zyada ho gaye hon to apna username aur screenshot yahin bhejein.";
+  } else if (topic === "Deposit Problem") {
+    autoAnswer = "Deposit 5 se 15 minute mein approve ho jata hai. Agar late ho gaya hai to apni payment ki receipt/screenshot camera button (📷) se yahin bhej dein.";
+  }
+
+  // 1) User ki taraf se sawal save karein
+  await addDoc(collection(db, "support_chats", uid, "messages"), {
+    sender: "user",
+    text: topic,
+    time: Date.now()
+  });
+
+  // 2) Chat list update karein taake Admin Panel mein bhi dikhe
+  await setDoc(doc(db, "support_chats", uid), {
+    uid: uid,
+    userName: (typeof userData !== 'undefined' && userData?.name) ? userData.name : "User",
+    lastMsg: topic,
+    time: Date.now()
+  }, { merge: true });
+
+  loadUserChatMessages();
+
+  // 3) 1 second baad Auto-Reply bhejein
+  setTimeout(async () => {
+    await addDoc(collection(db, "support_chats", uid, "messages"), {
+      sender: "admin",
+      text: "🤖 " + autoAnswer,
+      time: Date.now()
+    });
+    loadUserChatMessages();
+  }, 1000);
+};
+  // ===== LIVE DIGITAL CLOCK =====
+function updateLiveClock() {
+  const clockEl = document.getElementById('liveClock');
+  const dateEl = document.getElementById('liveDate');
+  if (!clockEl || !dateEl) return;
+
+  const now = new Date();
+  let hours = now.getHours();
+  const minutes = String(now.getMinutes()).padStart(2, '0');
+  const seconds = String(now.getSeconds()).padStart(2, '0');
+  const ampm = hours >= 12 ? 'PM' : 'AM';
+  hours = hours % 12 || 12;
+
+  clockEl.innerText = `${String(hours).padStart(2, '0')}:${minutes}:${seconds} ${ampm}`;
+  dateEl.innerText = now.toLocaleDateString('en-PK', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+}
+setInterval(updateLiveClock, 1000);
+updateLiveClock();
+</script>
+  <!-- User Live Support Chat Modal -->
+<div id="userChatModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:10000; justify-content:center; align-items:center;">
+  <div style="background:#1e1e2e; color:#fff; width:92%; max-width:400px; height:70vh; border-radius:12px; display:flex; flex-direction:column; overflow:hidden;">
+    <div style="background:#00b894; padding:12px 15px; display:flex; justify-content:space-between; align-items:center; font-weight:bold;">
+      <span>💬 Customer Support</span>
+      <button onclick="document.getElementById('userChatModal').style.display='none'" style="background:transparent; border:none; color:#fff; font-size:18px; cursor:pointer;">✖</button>
+    </div>
+    <div id="userChatMessages" style="flex:1; padding:12px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;">
+      <p style="text-align:center; color:#aaa; font-size:13px;">Assalam-o-Alaikum! Apna sawal ya screenshot yahan bhejein.</p>
+    </div>
+    <!-- Quick Auto-Reply Buttons -->
+<div style="display:flex; flex-wrap:wrap; gap:6px; padding:8px 10px; background:#1b1b29; border-top:1px solid #2b2b3d;">
+  <button onclick="sendQuickReply('Profit')" style="background:#2b2b3d; color:#ffd166; border:1px solid #00b894; border-radius:15px; padding:5px 10px; font-size:12px; cursor:pointer;">💰 Profit</button>
+  <button onclick="sendQuickReply('Investment Plan')" style="background:#2b2b3d; color:#74b9ff; border:1px solid #00b894; border-radius:15px; padding:5px 10px; font-size:12px; cursor:pointer;">💎 Investment Plan</button>
+  <button onclick="sendQuickReply('Withdrawal Problem')" style="background:#2b2b3d; color:#ff7675; border:1px solid #00b894; border-radius:15px; padding:5px 10px; font-size:12px; cursor:pointer;">💸 Withdrawal Problem</button>
+  <button onclick="sendQuickReply('Deposit Problem')" style="background:#2b2b3d; color:#55efc4; border:1px solid #00b894; border-radius:15px; padding:5px 10px; font-size:12px; cursor:pointer;">📥 Deposit Problem</button>
+</div>
+    <div style="display:flex; padding:10px; background:#151521; gap:6px; align-items:center;">
+      <label style="background:#2b2b3d; color:#fff; padding:8px 10px; border-radius:8px; cursor:pointer;">
+        📷
+        <input type="file" id="userChatFile" accept="image/*" style="display:none;" onchange="sendChatImage(this, 'user')" />
+      </label>
+      <input type="text" id="userChatInput" placeholder="Message likhein..." style="flex:1; padding:10px; border-radius:8px; border:none; outline:none;" />
+      <button onclick="sendUserChatMsg()" style="background:#00b894; color:#fff; border:none; padding:10px 14px; border-radius:8px; font-weight:bold; cursor:pointer;">Send</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
+<style>
+iframe[title*="Netlify"],[class*="netlify"],[id*="netlify"]{display:none!important}
+.bottom-nav, nav, footer, #bottom-nav {
+  padding-bottom: 45px !important;
+}
+body {
+  padding-bottom: 110px !important;
+}
+</style>
