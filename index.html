@@ -129,7 +129,63 @@
 </style>
 </head>
 <body>
+<!-- ===== CASH UP SPLASH SCREEN START ===== -->
+<div id="cashup-splash" style="
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 999999;
+  transition: opacity 0.5s ease;
+">
+  <img src="icon.png" alt="Cash Up" style="
+    width: 120px;
+    height: 120px;
+    border-radius: 24px;
+    object-fit: cover;
+    box-shadow: 0 8px 24px rgba(233, 30, 99, 0.25);
+    animation: cashupPulse 1.2s infinite ease-in-out;
+  ">
+  <h2 style="
+    margin-top: 18px;
+    font-family: Arial, sans-serif;
+    font-size: 24px;
+    color: #e91e63;
+    letter-spacing: 1px;
+  ">CASH UP</h2>
+  <p style="
+    margin-top: 6px;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    color: #777777;
+  ">Loading...</p>
+</div>
 
+<style>
+  @keyframes cashupPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+</style>
+
+<script>
+  window.addEventListener("load", function () {
+    setTimeout(function () {
+      const splash = document.getElementById("cashup-splash");
+      if (splash) {
+        splash.style.opacity = "0";
+        setTimeout(() => { splash.style.display = "none"; }, 500);
+      }
+    }, 1500); // 1.5 second tak logo dikhega
+  });
+</script>
+<!-- ===== CASH UP SPLASH SCREEN END ===== -->
 <!-- Header -->
 <div class="header">
   <button class="menu-btn" id="drawerBtn" onclick="toggleDrawer()">☰</button>
