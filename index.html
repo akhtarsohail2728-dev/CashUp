@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Cash Up - Referral & Earning</title>
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#e91e63">
 <style>
   :root {
     --primary: #e91e63;
@@ -207,7 +209,7 @@
   <div class="drawer-item c-teal" onclick="navTo('depositPage')">💰 Deposit Funds</div>
   <div class="drawer-item c-orange" onclick="navTo('withdrawPage')">🏧 Withdraw Funds</div>
   <div class="drawer-item c-blue" onclick="navTo('fundHistPage')">📄 Fund History</div>
-  <div class="drawer-item c-indigo" onclick="navTo('withHistPage')">🧾 Withdrawal History</div>
+  <div class="drawer-item c-indigo" onclick="navTo('withHistPage')">🧾  History</div>
   <div class="drawer-item c-pink" onclick="navTo('transHistPage')">🔄 Transaction History</div>
   <div class="drawer-item c-purple" onclick="navTo('refHistPage')">🎁 Referral History</div>
   <div class="drawer-item c-teal" onclick="navTo('teamPage')">👥 My Referral Team</div>
@@ -324,7 +326,7 @@
       <div class="stat-card c-orange"><div class="stat-title">Total Profit</div><div class="stat-val">Rs <span id="sProfit">0</span></div></div>
       <div class="stat-card c-blue"><div class="stat-title">Team Size</div><div class="stat-val"><span id="sTeam">0</span> Members</div></div>
       <div class="stat-card c-indigo"><div class="stat-title">Pending Deposit</div><div class="stat-val">Rs <span id="sPendingDep">0</span></div></div>
-      <div class="stat-card" style="background:linear-gradient(135deg,#ff6b6b,#c0392b);"><div class="stat-title">Pending Withdrawal</div><div class="stat-val" id="sPendingWithdraw">Rs 0</div></div>
+      <div class="stat-card" style="background:linear-gradient(135deg,#ff6b6b,#c0392b);"><div class="stat-title">Pending </div><div class="stat-val" id="sPendingWithdraw">Rs 0</div></div>
 <div class="stat-card" style="background:linear-gradient(135deg,#00b894,#006266);"><div class="stat-title">Team Investment</div><div class="stat-val" id="sTeamInvest">Rs 0</div></div>
     </div>
   </div>
@@ -397,7 +399,7 @@
       <h3 style="color:var(--primary-dark); margin-bottom:10px;">🏧 Withdraw Funds (Min Rs 500)</h3>
       <p style="font-size:13px; margin-bottom:10px;">Available Balance: <strong>Rs <span id="wBal">0.00</span></strong></p>
 
-      <label>Select Withdrawal Method</label>
+      <label>Select  Method</label>
       <select id="withMethod">
         <option value="JazzCash">JazzCash</option>
         <option value="EasyPaisa">EasyPaisa</option>
@@ -413,7 +415,7 @@
       <label>Amount to Withdraw (Min Rs 500)</label>
       <input type="number" id="withAmount" placeholder="500">
 
-      <button class="btn-primary" onclick="submitWithdraw()">Submit Withdrawal Request</button>
+      <button class="btn-primary" onclick="submitWithdraw()">Submit  Request</button>
     </div>
   </div>
 
@@ -428,7 +430,7 @@
 
   <!-- HISTORIES (Fund, Withdraw, Transaction, Referral) -->
   <div id="fundHistPage" class="hidden"><div class="card"><h3>📄 Fund (Deposit) History</h3><div id="fundHistList" style="margin-top:10px;"></div></div></div>
-  <div id="withHistPage" class="hidden"><div class="card"><h3>🧾 Withdrawal History</h3><div id="withHistList" style="margin-top:10px;"></div></div></div>
+  <div id="withHistPage" class="hidden"><div class="card"><h3>🧾  History</h3><div id="withHistList" style="margin-top:10px;"></div></div></div>
   <div id="transHistPage" class="hidden"><div class="card"><h3>🔄 Daily Profit & Transaction History</h3><div id="transHistList" style="margin-top:10px;"></div></div></div>
   <div id="refHistPage" class="hidden"><div class="card"><h3>🎁 Referral Bonus History</h3><div id="refHistList" style="margin-top:10px;"></div></div></div>
 <div id="notifPage" class="hidden"><div class="card"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><h3 style="color:var(--primary);">🔔 Notifications</h3><button class="btn-white" style="padding:4px 10px; font-size:12px;" onclick="showPage('homePage')">Back</button></div><div id="notifList"><p style="color:var(--muted); text-align:center;">No notifications yet.</p></div></div></div>
@@ -484,7 +486,7 @@
   </div>
 </div>
     <div class="card">
-      <h4>Pending Withdrawals</h4>
+      <h4>Pending s</h4>
       <div id="admWithdrawsList" style="margin-top:10px;"></div>
     </div>
   </div>
@@ -806,15 +808,22 @@ await signOut(auth);
     loadTeamAndHistories();
   }
 
-  // Live 24h Countdown Timer
-  setInterval(() => {
-    if (!userData || userData.daysLeft <= 0 || !userData.lastProfitTime) return;
-    const nextTime = userData.lastProfitTime + (24 * 60 * 60 * 1000);
-    const diff = nextTime - Date.now();
-    if (diff <= 0) {
-      loadUserData();
-      return;
+  // Live 24h Countdown Timer (Fixed - No Double Profit)
+let isUpdatingProfit = false;
+setInterval(async () => {
+  if (!userData || userData.daysLeft <= 0 || !userData.lastProfitTime) return;
+  const nextTime = userData.lastProfitTime + (24 * 60 * 60 * 1000);
+  const diff = nextTime - Date.now();
+  if (diff <= 0) {
+    if (isUpdatingProfit) return; // Lock: agar pehle se chal raha hai to dubara na chale
+    isUpdatingProfit = true;
+    try {
+      await loadUserData();
+    } finally {
+      setTimeout(() => { isUpdatingProfit = false; }, 10000); // 10 second tak lock rahega
     }
+    return;
+  }
     const h = Math.floor(diff / (1000 * 60 * 60));
     const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
     const s = Math.floor((diff % (1000 * 60)) / 1000);
@@ -899,7 +908,7 @@ const showErr = (msg) => {
   btn.innerText = "❌ " + msg;
   setTimeout(() => { btn.innerText = "Submit Withdraw Request"; }, 2000);
 };
-if (amount < 500) return showErr("Minimum withdrawal is Rs 500");
+if (amount < 500) return showErr("Minimum  is Rs 500");
 if (amount > userData.balance) return showErr("Insufficient balance!");
 if (!accName || !accNum) return showErr("Enter account details!");
   if (btn) {
@@ -921,7 +930,7 @@ try {
   );
 } catch (e) { console.log("Telegram alert error:", e); }
     await loadUserData();
-if (btn) btn.innerText = "✅ Withdrawal Submitted!";
+if (btn) btn.innerText = "✅  Submitted!";
 setTimeout(() => {
   showPage('homePage');
   if (btn) { btn.disabled = false; btn.innerText = "Submit Withdraw Request"; }
@@ -960,8 +969,8 @@ if (teamInvEl) teamInvEl.innerText = `Rs ${teamTotalInvest}`;
     });
     document.getElementById('fundHistList').innerHTML = dHtml || "<p>No deposit history.</p>";
 
-    // Withdrawals History
-    const wSnap = await getDocs(query(collection(db, "withdrawals"), where("uid", "==", currentUser.uid)));
+    // s History
+    const wSnap = await getDocs(query(collection(db, "s"), where("uid", "==", currentUser.uid)));
     let wHtml = "";
     let pendingWithTotal = 0;
     wSnap.forEach(d => {
@@ -969,7 +978,7 @@ if (teamInvEl) teamInvEl.innerText = `Rs ${teamTotalInvest}`;
       if (x.status === "Pending") pendingWithTotal += Number(x.amount || 0);
       wHtml += `<div class="hist-item"><div><strong>Rs ${x.amount}</strong> (${x.method})<br><small>${x.accNum} | ${x.date}</small></div><span class="badge ${x.status==='Approved'?'b-approved':'b-pending'}">${x.status}</span></div>`;
     });
-    document.getElementById('withHistList').innerHTML = wHtml || "<p>No withdrawal history.</p>";
+    document.getElementById('withHistList').innerHTML = wHtml || "<p>No  history.</p>";
 const pWithEl = document.getElementById('sPendingWithdraw');
 if (pWithEl) pWithEl.innerText = `Rs ${pendingWithTotal}`;
     // Transactions & Referral History
@@ -1064,8 +1073,8 @@ if (pWithEl) pWithEl.innerText = `Rs ${pendingWithTotal}`;
     });
     document.getElementById('admDepositsList').innerHTML = dHtml || "<p>No pending deposits.</p>";
 
-    // Pending Withdrawals
-    const wSnap = await getDocs(query(collection(db, "withdrawals"), where("status", "==", "Pending")));
+    // Pending s
+    const wSnap = await getDocs(query(collection(db, "s"), where("status", "==", "Pending")));
     let wHtml = "";
     wSnap.forEach(docSnap => {
       const w = docSnap.data();
@@ -1075,7 +1084,7 @@ if (pWithEl) pWithEl.innerText = `Rs ${pendingWithTotal}`;
         <button class="btn-primary" style="padding:7px; background:#dc3545; margin-left:6px;" onclick="rejectWithdraw('${docSnap.id}')">Reject</button>
       </div>`;
     });
-    document.getElementById('admWithdrawsList').innerHTML = wHtml || "<p>No pending withdrawals.</p>";
+    document.getElementById('admWithdrawsList').innerHTML = wHtml || "<p>No pending s.</p>";
     loadAdminChats();
   }
   window.saveAdminSettings = async () => {
@@ -1154,16 +1163,17 @@ window.checkNotifBadge = async () => {
     badge.classList.add('hidden');
   }
 };
-  setInterval(() => {
-  if (typeof currentUser !== 'undefined' && currentUser && window.checkNotifBadge) {
-    window.checkNotifBadge();
+  async function sendTelegramAlert(msg) {
+  try {
+    await fetch('/api/telegram', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ msg })
+    });
+  } catch (e) {
+    console.log("Telegram Alert Error:", e);
   }
-}, 10000);
-  window.approveDeposit = async (depId) => {
-    const depRef = doc(db, "deposits", depId);
-    const depSnap = await getDoc(depRef);
-    const d = depSnap.data();
-    const plan = PLANS.find(p => p.amt === d.amount) || { id: "CUSTOM", daily: Number((d.amount / 15).toFixed(2)) };
+}
 
     await updateDoc(depRef, { status: "Approved" });
     await addDoc(collection(db, "notifications"), { target: d.uid, title: "✅ Deposit Approved!", msg: `Aap ka Rs ${d.amount} ka deposit approve ho gaya hai aur plan (${plan.id}) active kar diya gaya hai.`, seen: false, time: Date.now() });
@@ -1195,11 +1205,11 @@ window.checkNotifBadge = async () => {
   };
 
   window.approveWithdraw = async (withId) => {
-    const wRef = doc(db, "withdrawals", withId);
+    const wRef = doc(db, "s", withId);
     const wSnap = await getDoc(wRef);
     const w = wSnap.data();
     await updateDoc(wRef, { status: "Approved" });
-    await addDoc(collection(db, "notifications"), { target: w.uid, title: "💸 Withdrawal Approved!", msg: `Aap ka Rs ${w.amount} ka withdrawal approve ho kar send kar diya gaya hai.`, seen: false, time: Date.now() });
+    await addDoc(collection(db, "notifications"), { target: w.uid, title: "💸  Approved!", msg: `Aap ka Rs ${w.amount} ka  approve ho kar send kar diya gaya hai.`, seen: false, time: Date.now() });
     await updateDoc(doc(db, "users", w.uid), { totalWithdraw: increment(w.amount) });
     loadAdminPanel();
   };
@@ -1217,12 +1227,12 @@ window.checkNotifBadge = async () => {
 };
 
 window.rejectWithdraw = async (withId) => {
-  const wRef = doc(db, "withdrawals", withId);
+  const wRef = doc(db, "s", withId);
   const wSnap = await getDoc(wRef);
   const w = wSnap.data();
 
   await updateDoc(wRef, { status: "Rejected" });
-  await addDoc(collection(db, "notifications"), { target: w.uid, title: "❌ Withdrawal Rejected", msg: `Aap ka Rs ${w.amount} ka withdrawal reject ho gaya hai aur amount aap ke balance mein wapis add kar diya gaya hai.`, seen: false, time: Date.now() });
+  await addDoc(collection(db, "notifications"), { target: w.uid, title: "❌  Rejected", msg: `Aap ka Rs ${w.amount} ka  reject ho gaya hai aur amount aap ke balance mein wapis add kar diya gaya hai.`, seen: false, time: Date.now() });
   await updateDoc(doc(db, "users", w.uid), {
     balance: increment(w.amount)
   });
@@ -1446,8 +1456,8 @@ window.sendQuickReply = async (topic) => {
     autoAnswer = "Har 24 ghante baad aapka daily profit khud-ba-khud aapke Main Balance mein add ho jata hai. Home Page par live timer dekhein.";
   } else if (topic === "Investment Plan") {
     autoAnswer = "Tamam Investment Plans dekhne aur buy karne ke liye Home Page par 'Investment Plan' ke button par click karein.";
-  } else if (topic === "Withdrawal Problem") {
-    autoAnswer = "Withdrawal 1 se 24 ghante mein JazzCash / EasyPaisa / Bank mein transfer ho jata hai. Agar 24 ghante se zyada ho gaye hon to apna username aur screenshot yahin bhejein.";
+  } else if (topic === " Problem") {
+    autoAnswer = " 1 se 24 ghante mein JazzCash / EasyPaisa / Bank mein transfer ho jata hai. Agar 24 ghante se zyada ho gaye hon to apna username aur screenshot yahin bhejein.";
   } else if (topic === "Deposit Problem") {
     autoAnswer = "Deposit 5 se 15 minute mein approve ho jata hai. Agar late ho gaya hai to apni payment ki receipt/screenshot camera button (📷) se yahin bhej dein.";
   }
@@ -1512,7 +1522,7 @@ updateLiveClock();
 <div style="display:flex; flex-wrap:wrap; gap:6px; padding:8px 10px; background:#1b1b29; border-top:1px solid #2b2b3d;">
   <button onclick="sendQuickReply('Profit')" style="background:#2b2b3d; color:#ffd166; border:1px solid #00b894; border-radius:15px; padding:5px 10px; font-size:12px; cursor:pointer;">💰 Profit</button>
   <button onclick="sendQuickReply('Investment Plan')" style="background:#2b2b3d; color:#74b9ff; border:1px solid #00b894; border-radius:15px; padding:5px 10px; font-size:12px; cursor:pointer;">💎 Investment Plan</button>
-  <button onclick="sendQuickReply('Withdrawal Problem')" style="background:#2b2b3d; color:#ff7675; border:1px solid #00b894; border-radius:15px; padding:5px 10px; font-size:12px; cursor:pointer;">💸 Withdrawal Problem</button>
+  <button onclick="sendQuickReply(' Problem')" style="background:#2b2b3d; color:#ff7675; border:1px solid #00b894; border-radius:15px; padding:5px 10px; font-size:12px; cursor:pointer;">💸  Problem</button>
   <button onclick="sendQuickReply('Deposit Problem')" style="background:#2b2b3d; color:#55efc4; border:1px solid #00b894; border-radius:15px; padding:5px 10px; font-size:12px; cursor:pointer;">📥 Deposit Problem</button>
 </div>
     <div style="display:flex; padding:10px; background:#151521; gap:6px; align-items:center;">
@@ -1525,6 +1535,11 @@ updateLiveClock();
     </div>
   </div>
 </div>
+  <script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
 </body>
 </html>
 <style>
