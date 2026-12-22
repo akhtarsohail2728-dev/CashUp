@@ -1202,10 +1202,10 @@ window.checkNotifBadge = async () => {
       await addDoc(collection(db, "notifications"), { target: d.level2Uid, title: "🎁 Referral Bonus Received!", msg: `Aap ko Level 2 referral bonus Rs ${b2} mil gaya hai.`, seen: false, time: Date.now() });
     }
     loadAdminPanel();
-
+  };
   window.approveWithdraw = async (withId) => {
-    const wRef = doc(db, "s", withId);
     const wRef = doc(db, "withdrawals", withId);
+const wSnap = await getDoc(wRef);
     const w = wSnap.data();
     await updateDoc(wRef, { status: "Approved" });
     await addDoc(collection(db, "notifications"), { target: w.uid, title: "💸  Approved!", msg: `Aap ka Rs ${w.amount} ka  approve ho kar send kar diya gaya hai.`, seen: false, time: Date.now() });
@@ -1226,8 +1226,8 @@ window.checkNotifBadge = async () => {
 };
 
 window.rejectWithdraw = async (withId) => {
-  const wRef = doc(db, "s", withId);
   const wRef = doc(db, "withdrawals", withId);
+const wSnap = await getDoc(wRef);
   const w = wSnap.data();
 
   await updateDoc(wRef, { status: "Rejected" });
