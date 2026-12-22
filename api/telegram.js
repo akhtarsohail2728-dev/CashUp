@@ -2,7 +2,7 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   const { msg } = req.body;
-  const token = "APNA_BOT_TOKEN_YAHAN_DALEIN";
+  const token = "9260077145:AAEH_vqawdHU3HqnPChrvdkC7X7mynQQstI";
   const chatId = "6831787395";
 
   try {
