@@ -1163,18 +1163,11 @@ window.checkNotifBadge = async () => {
     badge.classList.add('hidden');
   }
 };
-  async function sendTelegramAlert(msg) {
-  try {
-    await fetch('/api/telegram', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ msg })
-    });
-  } catch (e) {
-    console.log("Telegram Alert Error:", e);
-  }
-}
-
+  window.approveDeposit = async (depId) => {
+    const depRef = doc(db, "deposits", depId);
+    const depSnap = await getDoc(depRef);
+    const d = depSnap.data();
+    const plan = PLANS.find(p => p.amt === d.amount) || PLANS[0];
     await updateDoc(depRef, { status: "Approved" });
     await addDoc(collection(db, "notifications"), { target: d.uid, title: "✅ Deposit Approved!", msg: `Aap ka Rs ${d.amount} ka deposit approve ho gaya hai aur plan (${plan.id}) active kar diya gaya hai.`, seen: false, time: Date.now() });
     await updateDoc(doc(db, "users", d.uid), {
@@ -1202,6 +1195,7 @@ window.checkNotifBadge = async () => {
       await addDoc(collection(db, "notifications"), { target: d.level2Uid, title: "🎁 Referral Bonus Received!", msg: `Aap ko Level 2 referral bonus Rs ${b2} mil gaya hai.`, seen: false, time: Date.now() });
     }
     loadAdminPanel();
+    };
   window.approveWithdraw = async (withId) => {
     const wRef = doc(db, "withdrawals", withId);
 const wSnap = await getDoc(wRef);
@@ -1263,11 +1257,12 @@ const wSnap = await getDoc(wRef);
   }
 };
   async function sendTelegramAlert(msg) {
-  const token = "9260077145:AAEH_vqawdHU3HqnPcHrvdkC7X7mynQQstI";
-  const chatId = "6831787395";
-  const url = `https://api.telegram.org/bot${token}/sendMessage?chat_id=${chatId}&text=${encodeURIComponent(msg)}`;
   try {
-    await fetch(url);
+    await fetch('/api/telegram', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ msg })
+    });
   } catch (e) {
     console.log("Telegram Alert Error:", e);
   }
