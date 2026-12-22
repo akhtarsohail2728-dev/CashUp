@@ -1202,7 +1202,6 @@ window.checkNotifBadge = async () => {
       await addDoc(collection(db, "notifications"), { target: d.level2Uid, title: "🎁 Referral Bonus Received!", msg: `Aap ko Level 2 referral bonus Rs ${b2} mil gaya hai.`, seen: false, time: Date.now() });
     }
     loadAdminPanel();
-  };
   window.approveWithdraw = async (withId) => {
     const wRef = doc(db, "withdrawals", withId);
 const wSnap = await getDoc(wRef);
