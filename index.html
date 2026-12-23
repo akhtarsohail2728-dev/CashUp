@@ -489,7 +489,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendEmailVerification, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getFirestore, doc, setDoc, getDoc, updateDoc, addDoc, collection, query, where, getDocs, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getFirestore, doc, setDoc, getDoc, updateDoc, addDoc, collection, query, where, getDocs, increment, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCuF35b2Zn1frKR1pl3a9a1_l5ztV00-Uo",
@@ -724,6 +724,48 @@ await signOut(auth);
       document.getElementById('bottomNav').classList.remove('hidden');
       await loadUserData();
       showPage('homePage');
+      // Real-time auto update (Bina refresh kiye plan aur balance update)
+if (window.userLiveUnsub) window.userLiveUnsub();
+window.userLiveUnsub = onSnapshot(doc(db, "users", user.uid), (liveSnap) => {
+  if (!liveSnap.exists()) return;
+  const fresh = liveSnap.data();
+  userData = fresh;
+
+  document.getElementById('uBalance').innerText = (fresh.balance || 0).toFixed(2);
+  document.getElementById('wBal').innerText = (fresh.balance || 0).toFixed(2);
+  document.getElementById('sInvest').innerText = fresh.totalInvest || 0;
+  document.getElementById('sWithdraw').innerText = fresh.totalWithdraw || 0;
+  document.getElementById('sRefBonus').innerText = (fresh.refBonus || 0).toFixed(2);
+  document.getElementById('sProfit').innerText = (fresh.totalProfit || 0).toFixed(2);
+  document.getElementById('sPendingDep').innerText = fresh.pendingDep || 0;
+
+  if (typeof window.renderActivePlanCards === 'function') {
+    window.renderActivePlanCards();
+  }
+});
+
+// Real-time Notification Badge Counter (1, 2, 3...)
+if (window.notifLiveUnsub) window.notifLiveUnsub();
+window.notifLiveUnsub = onSnapshot(collection(db, "notifications"), (nSnap) => {
+  const lastSeen = Number(localStorage.getItem('notifLastSeen')) || 0;
+  let unread = 0;
+  nSnap.forEach(docSnap => {
+    const n = docSnap.data();
+    if (n.target === user.uid && !n.seen) unread++;
+    else if (n.target === "all" && (n.time || 0) > lastSeen) unread++;
+  });
+  const badge = document.getElementById('notifBadge');
+  if (badge) {
+    if (unread > 0) {
+      badge.innerText = unread;
+      badge.classList.remove('hidden');
+      badge.style.display = 'inline-block';
+    } else {
+      badge.classList.add('hidden');
+      badge.style.display = 'none';
+    }
+  }
+});
     } else {
       document.getElementById('authPage').classList.remove('hidden');
       document.getElementById('bottomNav').classList.add('hidden');
@@ -824,6 +866,25 @@ window.renderActivePlanCards = () => {
 
 window.renderActivePlanCards();
 if (window.multiPlanTimer) clearInterval(window.multiPlanTimer);
+    // Real-time auto update (Bina refresh kiye plan aur balance update)
+if (window.userLiveUnsub) window.userLiveUnsub();
+window.userLiveUnsub = onSnapshot(doc(db, "users", user.uid), (liveSnap) => {
+  if (!liveSnap.exists()) return;
+  const fresh = liveSnap.data();
+  userData = fresh;
+
+  document.getElementById('uBalance').innerText = (fresh.balance || 0).toFixed(2);
+  document.getElementById('wBal').innerText = (fresh.balance || 0).toFixed(2);
+  document.getElementById('sInvest').innerText = fresh.totalInvest || 0;
+  document.getElementById('sWithdraw').innerText = fresh.totalWithdraw || 0;
+  document.getElementById('sRefBonus').innerText = (fresh.refBonus || 0).toFixed(2);
+  document.getElementById('sProfit').innerText = (fresh.totalProfit || 0).toFixed(2);
+  document.getElementById('sPendingDep').innerText = fresh.pendingDep || 0;
+
+  if (typeof window.renderActivePlanCards === 'function') {
+    window.renderActivePlanCards();
+  }
+});
 window.multiPlanTimer = setInterval(window.renderActivePlanCards, 1000);
     // Update UI
     document.getElementById('uName').innerText = userData.name;
@@ -1328,26 +1389,31 @@ window.openUserChat = async () => {
   loadUserChatMessages();
 };
 
-async function loadUserChatMessages() {
-  const uid = auth.currentUser.uid;
-  const q = query(collection(db, "support_chats", uid, "messages"));
-  const snap = await getDocs(q);
-  const msgs = [];
-  snap.forEach(d => msgs.push(d.data()));
-  msgs.sort((a, b) => a.time - b.time);
-
+let userChatUnsub = null;
+function loadUserChatMessages() {
+  if (!currentUser) return;
+  const uid = currentUser.uid;
   const box = document.getElementById('userChatMessages');
-  if (msgs.length === 0) {
-    box.innerHTML = `<p style="text-align:center; color:#aaa; font-size:13px;">Assalam-o-Alaikum! Kaise madad kar sakte hain?</p>`;
-    return;
-  }
-  box.innerHTML = msgs.map(m => `
-    <div style="align-self:${m.sender === 'user' ? 'flex-end' : 'flex-start'}; background:${m.sender === 'user' ? '#00b894' : '#333'}; color:#fff; padding:8px 12px; border-radius:10px; max-width:80%; font-size:14px;">
-      ${m.image ? `<img src="${m.image}" style="max-width:100%; border-radius:8px; cursor:pointer;" onclick="window.open('${m.image}','_blank')" />` : ''}
-      ${m.text || ''}
-    </div>
-  `).join('');
-  box.scrollTop = box.scrollHeight;
+  if (userChatUnsub) userChatUnsub();
+  userChatUnsub = onSnapshot(collection(db, "support_chats", uid, "messages"), (snap) => {
+    const msgs = [];
+    snap.forEach(d => msgs.push(d.data()));
+    msgs.sort((a, b) => (a.time || 0) - (b.time || 0));
+    if (msgs.length === 0) {
+      box.innerHTML = `<div style="text-align:center; color:#aaa; font-size:13px;">Assalam-o-Alaikum! Apna sawal likhein.</div>`;
+    } else {
+      box.innerHTML = msgs.map(m => `
+        <div style="align-self:${m.sender === 'user' ? 'flex-end' : 'flex-start'}; background:${m.sender === 'user' ? '#00b894' : '#2b2b3d'}; color:#fff; padding:8px 12px; border-radius:10px; max-width:80%; margin-bottom:6px; font-size:13px;">
+          ${m.image ? `<img src="${m.image}" style="max-width:100%; border-radius:8px; cursor:pointer;" onclick="window.open('${m.image}','_blank')">` : (m.text || '')}
+        </div>
+      `).join('');
+    }
+    box.scrollTop = box.scrollHeight;
+  });
+  // Seen mark karein taake Chat icon ka number mit jaye
+  localStorage.setItem('userChatLastSeen', Date.now());
+  const cBadge = document.getElementById('chatBadge');
+  if (cBadge) { cBadge.classList.add('hidden'); cBadge.style.display = 'none'; }
 }
 
 window.sendUserChatMsg = async () => {
@@ -1453,21 +1519,22 @@ window.openAdminChat = async (uid, name) => {
   loadAdminChatMessages();
 };
 
-async function loadAdminChatMessages() {
+let adminChatUnsub = null;
+function loadAdminChatMessages() {
   if (!activeAdminChatUid) return;
-  const snap = await getDocs(collection(db, "support_chats", activeAdminChatUid, "messages"));
-  const msgs = [];
-  snap.forEach(d => msgs.push(d.data()));
-  msgs.sort((a, b) => a.time - b.time);
-
   const box = document.getElementById('admChatMessages');
-  box.innerHTML = msgs.map(m => `
-    <div style="align-self:${m.sender === 'admin' ? 'flex-end' : 'flex-start'}; background:${m.sender === 'admin' ? '#0984e3' : '#333'}; color:#fff; padding:8px 12px; border-radius:10px; max-width:80%; font-size:14px;">
-      ${m.image ? `<img src="${m.image}" style="max-width:100%; border-radius:8px; cursor:pointer;" onclick="window.open('${m.image}','_blank')" />` : ''}
-      ${m.text || ''}
-    </div>
-  `).join('');
-  box.scrollTop = box.scrollHeight;
+  if (adminChatUnsub) adminChatUnsub();
+  adminChatUnsub = onSnapshot(collection(db, "support_chats", activeAdminChatUid, "messages"), (snap) => {
+    const msgs = [];
+    snap.forEach(d => msgs.push(d.data()));
+    msgs.sort((a, b) => (a.time || 0) - (b.time || 0));
+    box.innerHTML = msgs.map(m => `
+      <div style="align-self:${m.sender === 'admin' ? 'flex-end' : 'flex-start'}; background:${m.sender === 'admin' ? '#00b894' : '#2b2b3d'}; color:#fff; padding:8px 12px; border-radius:10px; max-width:80%; margin-bottom:6px; font-size:13px;">
+        ${m.image ? `<img src="${m.image}" style="max-width:100%; border-radius:8px; cursor:pointer;" onclick="window.open('${m.image}','_blank')">` : (m.text || '')}
+      </div>
+    `).join('');
+    box.scrollTop = box.scrollHeight;
+  });
 }
 
 window.sendAdminReply = async () => {
