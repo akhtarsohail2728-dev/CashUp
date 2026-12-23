@@ -873,25 +873,6 @@ window.renderActivePlanCards = () => {
 
 window.renderActivePlanCards();
 if (window.multiPlanTimer) clearInterval(window.multiPlanTimer);
-    // Real-time auto update (Bina refresh kiye plan aur balance update)
-if (window.userLiveUnsub) window.userLiveUnsub();
-window.userLiveUnsub = onSnapshot(doc(db, "users", user.uid), (liveSnap) => {
-  if (!liveSnap.exists()) return;
-  const fresh = liveSnap.data();
-  userData = fresh;
-
-  document.getElementById('uBalance').innerText = (fresh.balance || 0).toFixed(2);
-  document.getElementById('wBal').innerText = (fresh.balance || 0).toFixed(2);
-  document.getElementById('sInvest').innerText = fresh.totalInvest || 0;
-  document.getElementById('sWithdraw').innerText = fresh.totalWithdraw || 0;
-  document.getElementById('sRefBonus').innerText = (fresh.refBonus || 0).toFixed(2);
-  document.getElementById('sProfit').innerText = (fresh.totalProfit || 0).toFixed(2);
-  document.getElementById('sPendingDep').innerText = fresh.pendingDep || 0;
-
-  if (typeof window.renderActivePlanCards === 'function') {
-    window.renderActivePlanCards();
-  }
-});
 window.multiPlanTimer = setInterval(window.renderActivePlanCards, 1000);
     // Update UI
     document.getElementById('uName').innerText = userData.name;
