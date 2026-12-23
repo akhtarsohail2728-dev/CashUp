@@ -714,6 +714,7 @@ await signOut(auth);
   window.logoutUser = async () => {
     await signOut(auth);
       document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+      document.getElementById('homePage').classList.add('hidden');
   document.getElementById('authPage').classList.remove('hidden');
   document.getElementById('bottomNav').classList.add('hidden');
   if (window.userLiveUnsub) window.userLiveUnsub();
@@ -727,8 +728,8 @@ await signOut(auth);
       currentUser = user;
       document.getElementById('authPage').classList.add('hidden');
       document.getElementById('bottomNav').classList.remove('hidden');
-      showPage('homePage');
-loadUserData();
+      await loadUserData();
+showPage('homePage');
       // Real-time auto update (Bina refresh kiye plan aur balance update)
 if (window.userLiveUnsub) window.userLiveUnsub();
 window.userLiveUnsub = onSnapshot(doc(db, "users", user.uid), (liveSnap) => {
