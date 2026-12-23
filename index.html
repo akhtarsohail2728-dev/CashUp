@@ -197,7 +197,7 @@
     🔔
     <span id="notifBadge" class="hidden" style="position:absolute; top:-4px; right:-4px; background:#ff1744; color:#fff; font-size:10px; font-weight:bold; padding:1px 5px; border-radius:50%; min-width:16px; text-align:center;">0</span>
   </button>
-  <button class="menu-btn" onclick="openUserChat()" style="width:auto; padding:6px 12px; font-size:13px;">💬 Chat</button>
+   <button class="menu-btn" onclick="openUserChat()" style="position:relative; width:auto; padding:0 12px; font-size:13px; font-weight:bold; display:flex; align-items:center; gap:5px;">💬 Chat<span id="chatBadge" class="hidden" style="position:absolute; top:-4px; right:-4px; background:#ff2e63; color:#fff; font-size:10px; font-weight:bold; padding:2px 5px; border-radius:50%; display:none;">0</span></button>
 </div>
 </div>
 <!-- Side Drawer -->
@@ -782,11 +782,16 @@ window.userLiveUnsub = onSnapshot(doc(db, "users", user.uid), (liveSnap) => {
 if (window.notifLiveUnsub) window.notifLiveUnsub();
 window.notifLiveUnsub = onSnapshot(collection(db, "notifications"), (nSnap) => {
   const lastSeen = Number(localStorage.getItem('notifLastSeen')) || 0;
-  let unread = 0;
+    let unread = 0;
+  let chatUnread = 0;
   nSnap.forEach(docSnap => {
     const n = docSnap.data();
-    if (n.target === user.uid && !n.seen) unread++;
-    else if (n.target === "all" && (n.time || 0) > lastSeen) unread++;
+    if (n.target === user.uid && !n.seen) {
+      if (n.title === "Support Reply") chatUnread++;
+      else unread++;
+    } else if (n.target === "all" && (n.time || 0) > lastSeen) {
+      unread++;
+    }
   });
   const badge = document.getElementById('notifBadge');
   if (badge) {
@@ -797,6 +802,17 @@ window.notifLiveUnsub = onSnapshot(collection(db, "notifications"), (nSnap) => {
     } else {
       badge.classList.add('hidden');
       badge.style.display = 'none';
+    }
+  }
+  const cBadge = document.getElementById('chatBadge');
+  if (cBadge) {
+    if (chatUnread > 0) {
+      cBadge.innerText = chatUnread;
+      cBadge.classList.remove('hidden');
+      cBadge.style.display = 'inline-block';
+    } else {
+      cBadge.classList.add('hidden');
+      cBadge.style.display = 'none';
     }
   }
 });
