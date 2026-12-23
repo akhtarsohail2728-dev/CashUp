@@ -309,7 +309,7 @@
       <div class="stat-card c-orange"><div class="stat-title">Total Profit</div><div class="stat-val">Rs <span id="sProfit">0</span></div></div>
       <div class="stat-card c-blue"><div class="stat-title">Team Size</div><div class="stat-val"><span id="sTeam">0</span> Members</div></div>
       <div class="stat-card c-indigo"><div class="stat-title">Pending Deposit</div><div class="stat-val">Rs <span id="sPendingDep">0</span></div></div>
-      <div class="stat-card" style="background:linear-gradient(135deg,#ff6b6b,#c0392b);"><div class="stat-title">Pending </div><div class="stat-val" id="sPendingWithdraw">Rs 0</div></div>
+    <div class="stat-card" style="background:linear-gradient(135deg, #ff6b6b, #c0392b);"><div class="stat-title">Pending Withdraw</div><div class="stat-val">Rs <span id="sPendingWith">0</span></div></div>
 <div class="stat-card" style="background:linear-gradient(135deg,#00b894,#006266);"><div class="stat-title">Team Investment</div><div class="stat-val" id="sTeamInvest">Rs 0</div></div>
     </div>
   </div>
@@ -772,7 +772,7 @@ window.userLiveUnsub = onSnapshot(doc(db, "users", user.uid), (liveSnap) => {
   document.getElementById('sRefBonus').innerText = (fresh.refBonus || 0).toFixed(2);
   document.getElementById('sProfit').innerText = (fresh.totalProfit || 0).toFixed(2);
   document.getElementById('sPendingDep').innerText = fresh.pendingDep || 0;
-
+document.getElementById('sPendingWith').innerText = fresh.pendingWithdraw || 0;
   if (typeof window.renderActivePlanCards === 'function') {
     window.renderActivePlanCards();
   }
@@ -929,7 +929,7 @@ window.multiPlanTimer = setInterval(window.renderActivePlanCards, 1000);
     document.getElementById('sRefBonus').innerText = userData.refBonus.toFixed(2);
     document.getElementById('sProfit').innerText = userData.totalProfit.toFixed(2);
     document.getElementById('sPendingDep').innerText = userData.pendingDep;
-
+document.getElementById('sPendingWith').innerText = userData.pendingWithdraw || 0;
     const baseUrl = window.location.href.split('?')[0];
     document.getElementById('refLinkBox').value = `${baseUrl}?ref=${userData.username}`;
 
