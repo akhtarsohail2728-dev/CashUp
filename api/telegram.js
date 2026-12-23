@@ -1,5 +1,5 @@
 export default async function handler(req, res) {
-  const token = "9260077145:AAEH_vqawdHU3HqnPChrvdkC7X7mynQQstI";
+  const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = "6831787395";
 
   // Direct browser test: /api/telegram?test=1
