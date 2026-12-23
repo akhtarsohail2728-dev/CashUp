@@ -1019,7 +1019,7 @@ if (!accName || !accNum) return showErr("Enter account details!");
     btn.disabled = true;
     btn.innerText = "⏳ Submitting... Please wait";
   }
-    await updateDoc(doc(db, "users", currentUser.uid), { balance: increment(-amount) });
+    await updateDoc(doc(db, "users", currentUser.uid), { balance: increment(-amount), pendingWithdraw: increment(amount) });
     await addDoc(collection(db, "withdrawals"), {
       uid: currentUser.uid,
       userName: userData.name,
