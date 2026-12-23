@@ -730,6 +730,13 @@ window.userLiveUnsub = onSnapshot(doc(db, "users", user.uid), (liveSnap) => {
   if (!liveSnap.exists()) return;
   const fresh = liveSnap.data();
   userData = fresh;
+    const nameEl = document.getElementById('uName');
+  if (nameEl) nameEl.innerText = fresh.name || '';
+  const refEl = document.getElementById('refLinkBox');
+  if (refEl) {
+    const baseUrl = window.location.href.split('?')[0];
+    refEl.value = `${baseUrl}?ref=${fresh.username || user.uid}`;
+  }
 
   document.getElementById('uBalance').innerText = (fresh.balance || 0).toFixed(2);
   document.getElementById('wBal').innerText = (fresh.balance || 0).toFixed(2);
