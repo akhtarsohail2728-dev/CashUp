@@ -722,8 +722,8 @@ await signOut(auth);
       currentUser = user;
       document.getElementById('authPage').classList.add('hidden');
       document.getElementById('bottomNav').classList.remove('hidden');
-      await loadUserData();
       showPage('homePage');
+loadUserData();
       // Real-time auto update (Bina refresh kiye plan aur balance update)
 if (window.userLiveUnsub) window.userLiveUnsub();
 window.userLiveUnsub = onSnapshot(doc(db, "users", user.uid), (liveSnap) => {
