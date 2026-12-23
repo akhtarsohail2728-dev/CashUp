@@ -103,7 +103,7 @@
     padding: 8px 4px; box-shadow: 0 -3px 15px rgba(0,0,0,0.08); border-top-left-radius: 18px; border-top-right-radius: 18px; z-index: 100;
   }
   .nav-item { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer; padding: 4px; border-radius: 10px; }
-  .nav-item.active { background: #fce4ec; color: var(--primary); }
+  .nav-item.active { background: #d4edda; color: #198754; border-radius: 12px; }
   .nav-item span { display: block; font-size: 18px; margin-bottom: 2px; }
 
   /* Side Drawer */
@@ -288,24 +288,7 @@
     </div>
 
     <!-- Live 24h Earning Timer -->
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <div>
-          <strong style="color:var(--primary-dark);">Active Plan: <span id="activePlanName">None</span></strong>
-          <div style="font-size:12px; color:var(--muted);">Days Left: <span id="daysLeft">0</span> / 100</div>
-        </div>
-        <div style="text-align:right;">
-          <div style="font-size:11px; color:var(--muted);">Next 24h Profit</div>
-          <strong style="color:#2e7d32;">Rs <span id="nextProfit">0.00</span></strong>
-        </div>
-      </div>
-      <div class="timer-box">
-        <div><div class="time-pill" id="tHours">00</div><div class="time-label">HOURS</div></div>
-        <div><div class="time-pill" id="tMins">00</div><div class="time-label">MINUTES</div></div>
-        <div><div class="time-pill" id="tSecs">00</div><div class="time-label">SECONDS</div></div>
-      </div>
-      <div style="font-size:11px; text-align:center; color:var(--muted);">Auto-converts to main balance every 24 hours</div>
-    </div>
+    <div id="activePlansContainer"></div>
 
     <!-- Support & App Download -->
     <div class="card">
@@ -752,37 +735,96 @@ await signOut(auth);
     if (!snap.exists()) return;
     userData = snap.data();
 
-    // Check 24-Hour Auto Profit Conversion
-    if (userData.daysLeft > 0 && userData.dailyProfit > 0 && userData.lastProfitTime > 0) {
-      const now = Date.now();
-      const elapsed = now - userData.lastProfitTime;
-      const dayMs = 24 * 60 * 60 * 1000;
-      const completedDays = Math.min(userData.daysLeft, Math.floor(elapsed / dayMs));
+    // Check 24-Hour Auto Profit Conversion for ALL Active Plans
+let activePlans = Array.isArray(userData.activePlans) ? [...userData.activePlans] : [];
+if (activePlans.length === 0 && userData.activePlan && userData.daysLeft > 0 && userData.dailyProfit > 0) {
+  activePlans.push({
+    planId: userData.activePlan,
+    amount: userData.totalInvest || 0,
+    dailyProfit: userData.dailyProfit,
+    daysLeft: userData.daysLeft,
+    lastProfitTime: userData.lastProfitTime || Date.now()
+  });
+}
 
-      if (completedDays >= 1) {
-        const earned = Number((completedDays * userData.dailyProfit).toFixed(2));
-        const newDays = userData.daysLeft - completedDays;
-        const newTime = userData.lastProfitTime + (completedDays * dayMs);
+const now = Date.now();
+const dayMs = 24 * 60 * 60 * 1000;
+let totalEarnedNow = 0;
+let plansUpdated = false;
 
-        await updateDoc(doc(db, "users", currentUser.uid), {
-          balance: increment(earned),
-          totalProfit: increment(earned),
-          daysLeft: newDays,
-          lastProfitTime: newTime,
-          activePlan: newDays === 0 ? "Completed" : userData.activePlan
-        });
+activePlans = activePlans.map(p => {
+  if (p.daysLeft > 0 && p.dailyProfit > 0 && p.lastProfitTime) {
+    const elapsed = now - p.lastProfitTime;
+    const completedDays = Math.min(p.daysLeft, Math.floor(elapsed / dayMs));
+    if (completedDays >= 1) {
+      totalEarnedNow += completedDays * p.dailyProfit;
+      p.daysLeft -= completedDays;
+      p.lastProfitTime += completedDays * dayMs;
+      plansUpdated = true;
+    }
+  }
+  return p;
+});
 
-        await addDoc(collection(db, "transactions"), {
-          uid: currentUser.uid,
-          type: `Daily Plan Profit (${completedDays}d)`,
-          amount: earned,
-          date: new Date().toLocaleDateString()
-        });
+if (plansUpdated) {
+  totalEarnedNow = Number(totalEarnedNow.toFixed(2));
+  await updateDoc(doc(db, "users", currentUser.uid), {
+    balance: increment(totalEarnedNow),
+    totalProfit: increment(totalEarnedNow),
+    activePlans: activePlans
+  });
+  await addDoc(collection(db, "transactions"), {
+    uid: currentUser.uid,
+    type: `Daily Plan Profit`,
+    amount: totalEarnedNow,
+    date: new Date().toLocaleDateString()
+  });
+  userData.balance += totalEarnedNow;
+  userData.totalProfit += totalEarnedNow;
+}
+userData.activePlans = activePlans;
 
-        userData.balance += earned;
-        userData.totalProfit += earned;
-        userData.daysLeft = newDays;
-        userData.lastProfitTime = newTime;
+// Live Multi-Plan Cards & Timers Render
+window.renderActivePlanCards = () => {
+  const box = document.getElementById('activePlansContainer');
+  if (!box) return;
+  const list = (userData.activePlans || []).filter(p => p.daysLeft > 0);
+  if (list.length === 0) {
+    box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">No Active Plan yet.</div>`;
+    return;
+  }
+  const nowT = Date.now();
+  box.innerHTML = list.map(p => {
+    const rem = Math.max(0, dayMs - ((nowT - (p.lastProfitTime || nowT)) % dayMs));
+    const hrs = String(Math.floor(rem / 3600000)).padStart(2, '0');
+    const mins = String(Math.floor((rem % 3600000) / 60000)).padStart(2, '0');
+    const secs = String(Math.floor((rem % 60000) / 1000)).padStart(2, '0');
+    return `
+      <div class="card" style="margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <strong style="color:var(--primary-dark);">Active Plan: ${p.planId}</strong>
+            <div style="font-size:12px; color:var(--muted);">Days Left: ${p.daysLeft} / 100</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:11px; color:var(--muted);">Next 24h Profit</div>
+            <strong style="color:#2e7d32;">Rs ${Number(p.dailyProfit).toFixed(2)}</strong>
+          </div>
+        </div>
+        <div class="timer-box">
+          <div><div class="time-pill">${hrs}</div><div class="time-label">HOURS</div></div>
+          <div><div class="time-pill">${mins}</div><div class="time-label">MINUTES</div></div>
+          <div><div class="time-pill">${secs}</div><div class="time-label">SECONDS</div></div>
+        </div>
+        <div style="font-size:11px; text-align:center; color:var(--muted);">Auto-converts to main balance every 24 hours</div>
+      </div>
+    `;
+  }).join('');
+};
+
+window.renderActivePlanCards();
+if (window.multiPlanTimer) clearInterval(window.multiPlanTimer);
+window.multiPlanTimer = setInterval(window.renderActivePlanCards, 1000);
       }
     }
 
@@ -792,9 +834,6 @@ await signOut(auth);
     document.getElementById('uRefBy').innerText = userData.referredBy;
     document.getElementById('uBalance').innerText = userData.balance.toFixed(2);
     document.getElementById('wBal').innerText = userData.balance.toFixed(2);
-    document.getElementById('activePlanName').innerText = userData.activePlan;
-    document.getElementById('daysLeft').innerText = userData.daysLeft;
-    document.getElementById('nextProfit').innerText = userData.dailyProfit.toFixed(2);
 
     document.getElementById('sInvest').innerText = userData.totalInvest;
     document.getElementById('sWithdraw').innerText = userData.totalWithdraw;
@@ -807,31 +846,6 @@ await signOut(auth);
 
     loadTeamAndHistories();
   }
-
-  // Live 24h Countdown Timer (Fixed - No Double Profit)
-let isUpdatingProfit = false;
-setInterval(async () => {
-  if (!userData || userData.daysLeft <= 0 || !userData.lastProfitTime) return;
-  const nextTime = userData.lastProfitTime + (24 * 60 * 60 * 1000);
-  const diff = nextTime - Date.now();
-  if (diff <= 0) {
-    if (isUpdatingProfit) return; // Lock: agar pehle se chal raha hai to dubara na chale
-    isUpdatingProfit = true;
-    try {
-      await loadUserData();
-    } finally {
-      setTimeout(() => { isUpdatingProfit = false; }, 10000); // 10 second tak lock rahega
-    }
-    return;
-  }
-    const h = Math.floor(diff / (1000 * 60 * 60));
-    const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-    const s = Math.floor((diff % (1000 * 60)) / 1000);
-    document.getElementById('tHours').innerText = String(h).padStart(2, '0');
-    document.getElementById('tMins').innerText = String(m).padStart(2, '0');
-    document.getElementById('tSecs').innerText = String(s).padStart(2, '0');
-  }, 1000);
-
   // Submit Deposit
   window.submitDeposit = async () => {
     const method = document.getElementById('depMethod').value;
@@ -1000,6 +1014,9 @@ if (pWithEl) pWithEl.innerText = `Rs ${pendingWithTotal}`;
       document.getElementById(id).classList.add('hidden');
     });
     document.getElementById(pageId).classList.remove('hidden');
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+const activeNav = document.querySelector(`.nav-item[onclick*="'${pageId}'"]`);
+if (activeNav) activeNav.classList.add('active');
     window.scrollTo(0, 0);
   };
 
@@ -1181,14 +1198,40 @@ window.checkNotifBadge = async () => {
     const plan = PLANS.find(p => p.amt === d.amount) || PLANS[0];
     await updateDoc(depRef, { status: "Approved" });
     await addDoc(collection(db, "notifications"), { target: d.uid, title: "✅ Deposit Approved!", msg: `Aap ka Rs ${d.amount} ka deposit approve ho gaya hai aur plan (${plan.id}) active kar diya gaya hai.`, seen: false, time: Date.now() });
-    await updateDoc(doc(db, "users", d.uid), {
-      pendingDep: 0,
-      totalInvest: increment(d.amount),
-      activePlan: plan.id,
-      dailyProfit: plan.daily,
-      daysLeft: 100,
-      lastProfitTime: Date.now()
-    });
+    const userRef = doc(db, "users", d.uid);
+const userSnap = await getDoc(userRef);
+const uData = userSnap.exists() ? userSnap.data() : {};
+let plansList = Array.isArray(uData.activePlans) ? [...uData.activePlans] : [];
+
+// Purana single plan agar mojood ho to usay bhi list mein shamil karein
+if (plansList.length === 0 && uData.activePlan && uData.daysLeft > 0) {
+  plansList.push({
+    planId: uData.activePlan,
+    amount: uData.totalInvest || 0,
+    dailyProfit: uData.dailyProfit || 0,
+    daysLeft: uData.daysLeft || 100,
+    lastProfitTime: uData.lastProfitTime || Date.now()
+  });
+}
+
+// Naya approved plan list mein add karein (overwrite nahi hoga)
+plansList.push({
+  planId: plan.id,
+  amount: d.amount,
+  dailyProfit: plan.daily,
+  daysLeft: 100,
+  lastProfitTime: Date.now()
+});
+
+await updateDoc(userRef, {
+  pendingDep: 0,
+  totalInvest: increment(d.amount),
+  activePlans: plansList,
+  activePlan: plan.id,
+  dailyProfit: plan.daily,
+  daysLeft: 100,
+  lastProfitTime: Date.now()
+});
 
     // Level 1 Commission (8%)
     if (d.level1Uid) {
