@@ -1191,7 +1191,7 @@ if (activeNav) activeNav.classList.add('active');
     document.getElementById('admDepositsList').innerHTML = dHtml || "<p>No pending deposits.</p>";
 
     // Pending s
-    const wSnap = await getDocs(query(collection(db, "s"), where("status", "==", "Pending")));
+    const wSnap = await getDocs(query(collection(db, "withdrawals"), where("status", "==", "Pending")));
     let wHtml = "";
     wSnap.forEach(docSnap => {
       const w = docSnap.data();
