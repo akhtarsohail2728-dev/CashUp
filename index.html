@@ -718,6 +718,10 @@ await signOut(auth);
     if (el) el.classList.add('hidden');
   });
   document.getElementById('authPage').classList.remove('hidden');
+      const emailEl = document.getElementById('authEmail');
+  const passEl = document.getElementById('authPass');
+  if (emailEl) emailEl.value = '';
+  if (passEl) passEl.value = '';
   document.getElementById('bottomNav').classList.add('hidden');
   if (window.userLiveUnsub) window.userLiveUnsub();
   if (window.notifLiveUnsub) window.notifLiveUnsub();
@@ -732,6 +736,8 @@ await signOut(auth);
       document.getElementById('bottomNav').classList.remove('hidden');
       await loadUserData();
 showPage('homePage');
+        const loader = document.getElementById('splashScreen') || document.getElementById('loadingScreen');
+  if (loader) loader.style.display = 'none';
       // Real-time auto update (Bina refresh kiye plan aur balance update)
 if (window.userLiveUnsub) window.userLiveUnsub();
 window.userLiveUnsub = onSnapshot(doc(db, "users", user.uid), (liveSnap) => {
