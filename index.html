@@ -1450,7 +1450,13 @@ window.sendUserChatMsg = async () => {
     text: text,
     time: Date.now()
   });
-
+  await addDoc(collection(db, "notifications"), {
+    target: "admin",
+    title: "New Support Message",
+    message: text,
+    seen: false,
+    time: Date.now()
+  });
   loadUserChatMessages();
 };
 
@@ -1543,6 +1549,13 @@ function loadAdminChatMessages() {
     const msgs = [];
     snap.forEach(d => msgs.push(d.data()));
     msgs.sort((a, b) => (a.time || 0) - (b.time || 0));
+      await addDoc(collection(db, "notifications"), {
+    target: activeAdminChatUid,
+    title: "Support Reply",
+    message: text,
+    seen: false,
+    time: Date.now()
+  });
     box.innerHTML = msgs.map(m => `
       <div style="align-self:${m.sender === 'admin' ? 'flex-end' : 'flex-start'}; background:${m.sender === 'admin' ? '#00b894' : '#2b2b3d'}; color:#fff; padding:8px 12px; border-radius:10px; max-width:80%; margin-bottom:6px; font-size:13px;">
         ${m.image ? `<img src="${m.image}" style="max-width:100%; border-radius:8px; cursor:pointer;" onclick="window.open('${m.image}','_blank')">` : (m.text || '')}
