@@ -1345,7 +1345,7 @@ const wSnap = await getDoc(wRef);
     const w = wSnap.data();
     await updateDoc(wRef, { status: "Approved" });
     await addDoc(collection(db, "notifications"), { target: w.uid, title: "💸  Approved!", msg: `Aap ka Rs ${w.amount} ka  approve ho kar send kar diya gaya hai.`, seen: false, time: Date.now() });
-    await updateDoc(doc(db, "users", w.uid), { totalWithdraw: increment(w.amount) });
+    await updateDoc(doc(db, "users", w.uid), { totalWithdraw: increment(w.amount), pendingWithdraw: increment(-w.amount) });
     loadAdminPanel();
   };
   window.rejectDeposit = async (depId) => {
@@ -1369,7 +1369,7 @@ const wSnap = await getDoc(wRef);
   await updateDoc(wRef, { status: "Rejected" });
   await addDoc(collection(db, "notifications"), { target: w.uid, title: "❌  Rejected", msg: `Aap ka Rs ${w.amount} ka  reject ho gaya hai aur amount aap ke balance mein wapis add kar diya gaya hai.`, seen: false, time: Date.now() });
   await updateDoc(doc(db, "users", w.uid), {
-    balance: increment(w.amount)
+        balance: increment(w.amount), pendingWithdraw: increment(-w.amount)
   });
   loadAdminPanel();
 };
