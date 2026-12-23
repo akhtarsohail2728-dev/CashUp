@@ -713,8 +713,10 @@ await signOut(auth);
 
   window.logoutUser = async () => {
     await signOut(auth);
-      document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
-      document.getElementById('homePage').classList.add('hidden');
+        ['homePage', 'depositPage', 'withdrawPage', 'teamPage', 'plansPage', 'historyPage', 'chatPage', 'notifPage', 'adminPage', 'profilePage'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  });
   document.getElementById('authPage').classList.remove('hidden');
   document.getElementById('bottomNav').classList.add('hidden');
   if (window.userLiveUnsub) window.userLiveUnsub();
