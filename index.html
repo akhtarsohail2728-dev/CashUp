@@ -825,9 +825,6 @@ window.renderActivePlanCards = () => {
 window.renderActivePlanCards();
 if (window.multiPlanTimer) clearInterval(window.multiPlanTimer);
 window.multiPlanTimer = setInterval(window.renderActivePlanCards, 1000);
-      }
-    }
-
     // Update UI
     document.getElementById('uName').innerText = userData.name;
     document.getElementById('uUsername').innerText = userData.username;
