@@ -729,7 +729,20 @@ if (window.userLiveUnsub) window.userLiveUnsub();
 window.userLiveUnsub = onSnapshot(doc(db, "users", user.uid), (liveSnap) => {
   if (!liveSnap.exists()) return;
   const fresh = liveSnap.data();
-  userData = fresh;
+    userData = fresh;
+  if (!Array.isArray(userData.activePlans) || userData.activePlans.length === 0) {
+    if (userData.activePlan && userData.daysLeft > 0) {
+      userData.activePlans = [{
+        planId: userData.activePlan,
+        amount: userData.totalInvest || 0,
+        dailyProfit: userData.dailyProfit || 0,
+        daysLeft: userData.daysLeft,
+        lastProfitTime: userData.lastProfitTime || Date.now()
+      }];
+    } else {
+      userData.activePlans = [];
+    }
+  }
     const nameEl = document.getElementById('uName');
   if (nameEl) nameEl.innerText = fresh.name || '';
   const refEl = document.getElementById('refLinkBox');
