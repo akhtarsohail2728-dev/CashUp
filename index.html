@@ -713,7 +713,12 @@ await signOut(auth);
 
   window.logoutUser = async () => {
     await signOut(auth);
-    location.reload();
+      document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+  document.getElementById('authPage').classList.remove('hidden');
+  document.getElementById('bottomNav').classList.add('hidden');
+  if (window.userLiveUnsub) window.userLiveUnsub();
+  if (window.notifLiveUnsub) window.notifLiveUnsub();
+  if (window.multiPlanTimer) clearInterval(window.multiPlanTimer);
   };
 
   // Auth State Listener
